@@ -10,7 +10,7 @@ Cadaver is a custom Shopify Online Store 2.0 theme boilerplate. It uses TypeScri
 
 ```bash
 npm run dev      # Runs both watch builds (app + password) in development mode (sourcemaps, no minification)
-npm run build    # Lint, then production builds for both entries (terser minification, drops debugger; console.* is NOT stripped)
+npm run build    # Lint, type-check (tsc --noEmit), then production builds for both entries (terser minification, drops debugger; console.* is NOT stripped)
 
 # Run alongside Shopify CLI:
 shopify theme dev --store={store_id}
@@ -59,7 +59,7 @@ All sections extend `BaseSection`. Key points:
 - Requires `static TYPE: string` matching the `data-section-type` attribute in the Liquid template
 - The Liquid element needs both `data-section-id="{{ section.id }}"` and `data-section-type="<TYPE>"`
 - `this.container` is the section element; `this.id` and `this.type` are set automatically
-- Listens to `taxi.navigateOut`, `taxi.navigateIn`, `taxi.navigateEnd` window events — override these methods for navigation-aware behavior
+- Listens to `taxi:navigateOut`, `taxi:navigateIn`, `taxi:navigateEnd` window events — override these methods for navigation-aware behavior
 - `onRendererLeaveStart(transitionDuration)` — override to hook into the page leave animation
 - `onUnload()` — called on destroy; calls `doComponentCleanup(this)` which recursively destroys all `BaseComponent` instances stored as properties or in arrays
 - `GraphicCoverVideo` components are also initialized automatically from `BaseSection`
@@ -89,7 +89,7 @@ All components extend `BaseComponent`. Key points:
   watchResize?: boolean;        // ResizeObserver on this.el → onResize(entries)
   watchBreakpoint?: boolean;    // listens to BreakpointsController event → onBreakpointChange(e)
   watchScroll?: boolean;        // window scroll → onScroll()
-  watchCartUpdate?: boolean;    // CartAPI.EVENTS.UPDATE → onCartUpdate(e)
+  watchCartUpdate?: boolean;    // 'cart:update' → onCartUpdate(e)
   watchIntersection?: boolean;  // IntersectionObserver on this.el → onIntersection(entries)
   intersectionOptions?: IntersectionObserverInit;
 }
@@ -155,9 +155,10 @@ const classes = {
 - `@/core/utils/event` — `dispatch(eventName, detail)` for firing window `CustomEvent`s
 - `@/core/utils/a11y` — `setAriaFlag` (removes attr when false — for flags like `aria-hidden`), `setAriaState` (always writes `'true'`/`'false'` — for states like `aria-expanded`), `setAriaCurrent`, `prefersReducedMotion`
 - `@/core/utils/dom`, `string`, `currency`, `image` — domain-specific helpers
-- `@/core/breakpointsController` — fires `change.breakpointsController` events on breakpoint change; breakpoints match Tailwind defaults (xs/sm/md/lg/xl/xxl)
-- `@/core/cartAPI` — Shopify AJAX cart API; fires `cartAPI.update`, `cartAPI.add`, `cartAPI.change`, `cartAPI.remove` window events
+- `@/core/breakpointsController` — fires `breakpoint:change` events on breakpoint change; breakpoints match Tailwind defaults (xs/sm/md/lg/xl/xxl)
+- `@/core/cartAPI` — Shopify AJAX cart API; fires `cart:update`, `cart:add`, `cart:change`, `cart:remove` window events
 - `@/core/sectionManager` — manages section instances and theme editor event routing
+- **App events** — every app-wide window event is declared in `AppEventMap` (`_scripts/types/window.d.ts`). Add new events there first, then `dispatch('namespace:event', detail)` from `@/core/utils/event` (pass `null` for events with no payload). Listen with plain `window.addEventListener('namespace:event', …)` — names and payloads are type-checked. Don't create `EVENTS` constant objects.
 - `@/core/lazyImageController` — IntersectionObserver-based lazy loading for `.lazy-image` elements
 - `@/core/gsap` — GSAP configured with custom easings (`slideEnter`, `slideLeave`) and utilities (`slideDown`, `slideUp`, `fadeIn`, `fadeOut`, `slideToggle`, `fadeToggle`); import gsap from here, not directly from the `gsap` package
 
@@ -175,8 +176,8 @@ Typed in `_scripts/types/window.d.ts`:
 ### Page Transition Events
 
 `PageTransition` fires window events that sections can listen to:
-- `enter.transition` / `afterEnter.transition`
-- `leave.transition` / `afterLeave.transition`
+- `transition:enter` / `transition:afterEnter`
+- `transition:leave` / `transition:afterLeave`
 
 ### Liquid Snippets
 

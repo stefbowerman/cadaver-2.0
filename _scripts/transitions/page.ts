@@ -15,19 +15,12 @@ export const DELAY_ENTER = 0.15
  * proper document height during transitions to prevent layout jumps.
  * 
  * @extends {Transition}
- * @fires PageTransition#enter.transition - Fired when enter animation starts
- * @fires PageTransition#afterEnter.transition - Fired when enter animation completes
- * @fires PageTransition#leave.transition - Fired when leave animation starts
- * @fires PageTransition#afterLeave.transition - Fired when leave animation completes
+ * @fires transition:enter - Fired when enter animation starts
+ * @fires transition:afterEnter - Fired when enter animation completes
+ * @fires transition:leave - Fired when leave animation starts
+ * @fires transition:afterLeave - Fired when leave animation completes
  */
 export default class PageTransition extends Transition {
-  static EVENTS = {
-    ENTER: 'enter.transition',
-    AFTER_ENTER: 'afterEnter.transition',
-    LEAVE: 'leave.transition',
-    AFTER_LEAVE: 'afterLeave.transition'
-  }
-
   fromHeight: number
   toHeight: number
   autoScrollCompleteFlag: boolean
@@ -135,7 +128,7 @@ export default class PageTransition extends Transition {
     })
 
     const onStart = () => {
-      dispatch(PageTransition.EVENTS.LEAVE)
+      dispatch('transition:leave', null)
     }
 
     const onComplete = () => {
@@ -143,7 +136,7 @@ export default class PageTransition extends Transition {
       // This is how we avoid the footer jump
       this.setWrapperHeightIfNeeded(this.fromHeight)
 
-      dispatch(PageTransition.EVENTS.AFTER_LEAVE) 
+      dispatch('transition:afterLeave', null)
 
       done()
     }     
@@ -176,7 +169,7 @@ export default class PageTransition extends Transition {
     }
 
     const onStart = () => {
-      dispatch(PageTransition.EVENTS.ENTER)
+      dispatch('transition:enter', null)
     }
 
     const onComplete = () => {
@@ -187,6 +180,8 @@ export default class PageTransition extends Transition {
       })
 
       this.wrapper.style.height = ''
+
+      dispatch('transition:afterEnter', null)
 
       done()
     }    

@@ -6,18 +6,7 @@ export type CartAPIEvent = CustomEvent<{
 }>
 
 const CartAPI = {
-  EVENTS: {
-    UPDATE: 'cartAPI.update',
-    ADD: 'cartAPI.add',
-    CHANGE: 'cartAPI.change', // WHen a single item quantity is changed (not removed)
-    REMOVE: 'cartAPI.remove'
-  } as const,
-
   routes: window.app.routes,
-
-  dispatch(eventName: string, cart: LiteCart) {
-    dispatch(eventName, { cart }) // Leaving this CartAPI.dispatch() here for backwards compatibility
-  },
 
   /**
    * Retrieve a JSON respresentation of the users cart
@@ -69,8 +58,8 @@ const CartAPI = {
       // const addedItem = await response.text() // @TODO - Merge this with the cart response somehow... ? is it needed?
       const cart = await this.getCart() // Retrieve the updated cart
 
-      this.dispatch(CartAPI.EVENTS.UPDATE, cart)
-      this.dispatch(CartAPI.EVENTS.ADD, cart)
+      dispatch('cart:update', { cart })
+      dispatch('cart:add', { cart })
       
       return cart
     }
@@ -78,15 +67,9 @@ const CartAPI = {
       throw new Error((error instanceof Error ? error.message : 'An error occurred while adding the item to the cart.'));
 
       /*
-        @TODO - Add fail event - something like this:
-        
-        const event = new CustomEvent(events.ADD_FAIL, { detail: {
-          message: data.message,
-          description: data.description,
-          relatedTarget: form
-        }})
+        @TODO - Add fail event: add a 'cart:addFail' entry to AppEventMap (types/window.d.ts), then:
 
-        window.dispatchEvent(event)
+        dispatch('cart:addFail', { message, description })
       */
     }
   },
@@ -121,10 +104,14 @@ const CartAPI = {
 
       const cart = await this.getCart() // Retrieve the updated cart
 
-      const EVENT = qty === 0 ? CartAPI.EVENTS.REMOVE : CartAPI.EVENTS.CHANGE
-      
-      this.dispatch(EVENT, cart)
-      this.dispatch(CartAPI.EVENTS.UPDATE, cart)  
+      if (qty === 0) {
+        dispatch('cart:remove', { cart })
+      }
+      else {
+        dispatch('cart:change', { cart })
+      }
+
+      dispatch('cart:update', { cart })
 
       return cart
     }
