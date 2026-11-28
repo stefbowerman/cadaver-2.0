@@ -28,6 +28,7 @@ import PageTransition from '@/transitions/page'
 // Sections
 import SectionManager from '@/core/sectionManager'
 import HeaderSection from '@/sections/header'
+import HeaderAnnouncementsSection from '@/sections/headerAnnouncements'
 import FooterSection from '@/sections/footer'
 import MobileMenuSection from '@/sections/mobileMenu'
 import AJAXCartSection from '@/sections/ajaxCart'
@@ -46,6 +47,7 @@ function init() {
   const sectionManager = new SectionManager()
 
   sectionManager.register(HeaderSection)
+  sectionManager.register(HeaderAnnouncementsSection)
   sectionManager.register(FooterSection)
   sectionManager.register(MobileMenuSection)
   sectionManager.register(AJAXCartSection)

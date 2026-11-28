@@ -31,7 +31,8 @@
       {{ 'accessibility.skip_to_content' | t }}
     </a>
 
-    {% section 'header' %}
+    {% comment %} {% section 'header' %} {% endcomment %}
+    {% sections 'header-group' %}
     {% section 'mobile-menu' %}
 
     <div class="flex flex-col">
