@@ -77,7 +77,7 @@ TODO.md
 *.map
 
 # Bundle Analyzer
-stats.html
+stats*.html
 
 # Claude Code
 .claude/

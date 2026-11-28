@@ -5,11 +5,13 @@ import tailwindcss from '@tailwindcss/vite'
 
 export default defineConfig(({ mode }) => {
   const isDev = mode === 'development'
+  const entry = process.env.ENTRY || 'app' // ponytail: iife can't do multi-entry, so one build per entry
     
   return {
     plugins: [
       visualizer({
-        open: false //
+        open: false,
+        filename: `stats.${entry}.html`
       }),
       tailwindcss()
     ],
@@ -24,10 +26,10 @@ export default defineConfig(({ mode }) => {
     build: {
       watch: isDev ? {} : null,
       lib: {
-        name: 'app',
-        entry: resolve(__dirname, '_scripts/app.ts'),
+        name: entry,
+        entry: resolve(__dirname, `_scripts/${entry}.ts`),
         formats: ['iife'], 
-        fileName: () => 'app.bundle.js'
+        fileName: () => `${entry}.bundle.js`
       },
       outDir: 'assets',
       emptyOutDir: false,
@@ -36,7 +38,7 @@ export default defineConfig(({ mode }) => {
         output: {
           assetFileNames: (assetInfo) => {
             if (assetInfo.names[0].endsWith('.css')) {
-              return 'app.bundle.css'
+              return `${entry}.bundle.css`
             }
 
             return '[name][extname]'

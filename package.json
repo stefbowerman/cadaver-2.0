@@ -9,8 +9,8 @@
   },
   "scripts": {
     "test": "echo \"Error: no test specified\" && exit 1",
-    "dev": "vite build --watch --mode development",
-    "build": "npm run lint && vite build",
+    "dev": "vite build --watch --mode development & ENTRY=password vite build --watch --mode development",
+    "build": "npm run lint && vite build && ENTRY=password vite build",
     "lint": "eslint ./_scripts --ext .js,.ts",
     "prepare": "husky"
   },

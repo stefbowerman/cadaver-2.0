@@ -11,8 +11,8 @@ import BreakpointsController from '@/core/breakpointsController'
 import LazyImageController from '@/core/lazyImageController'
 
 import {
+  applyRootClasses,
   isThemeEditor,
-  prefersPointer,
   targetBlankExternalLinks
 } from '@/core/utils'
 import { dispatch } from '@/core/utils/event'
@@ -128,17 +128,7 @@ function init() {
     window.history.scrollRestoration = 'manual'
   }
 
-  // Use these root classes as styling hooks for different application states
-  if (!prefersPointer()) {
-    document.documentElement.classList.add('no-hover')
-  }
-
-  if (isThemeEditor()) {
-    document.documentElement.classList.add('is-theme-editor')
-  }
-  
-  // @NOTE: This class was only used for the body reveal animation which has been disabled.  See app.css.
-  document.body.classList.add('is-loaded')  
+  applyRootClasses()
 }
 
 document.addEventListener('DOMContentLoaded', init)

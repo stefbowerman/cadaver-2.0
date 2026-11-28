@@ -9,14 +9,21 @@ Cadaver is a custom Shopify Online Store 2.0 theme boilerplate. It uses TypeScri
 ## Commands
 
 ```bash
-npm run dev      # Vite watch build in development mode (sourcemaps, no minification)
-npm run build    # Production build (terser minification, drops console.log)
+npm run dev      # Runs both watch builds (app + password) in development mode (sourcemaps, no minification)
+npm run build    # Lint, then production builds for both entries (terser minification, drops debugger; console.* is NOT stripped)
 
 # Run alongside Shopify CLI:
 shopify theme dev --store={store_id}
 ```
 
-Build output goes to `assets/` as `app.bundle.js` and `app.bundle.css` (IIFE format, single CSS file).
+There are two separate entries, each built by its own Vite run, because the IIFE lib format doesn't support multiple entries. `vite.config.js` reads the `ENTRY` env var (default `app`) and builds `_scripts/${ENTRY}.ts` into `assets/${ENTRY}.bundle.js` (and `${ENTRY}.bundle.css` if the entry imports CSS):
+
+- `app.ts` → `app.bundle.js` + `app.bundle.css`, used by `layout/theme.liquid`
+- `password.ts` → `password.bundle.js` only, used by `layout/password.liquid`. It doesn't import CSS, so the password page uses `app.bundle.css`. It has no Taxi: it registers its sections directly with a `SectionManager`
+
+To build a single entry: `ENTRY=password vite build`. Each layout picks its bundle via `{% render 'head-scripts', bundle: 'password' %}` (default `'app'`); `shopify_common.js` only loads for the `app` bundle.
+
+`_styles/app.css` excludes `assets/*.bundle.*` from Tailwind's source scan. Keep that exclusion: without it, the two watchers rebuild each other in an infinite loop.
 
 ## TypeScript Path Alias
 
