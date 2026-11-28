@@ -76,7 +76,7 @@ function init() {
 
   // This event is sent before the `onLeave()` method of a transition is run to hide a `data-router-view`
   taxi.on('NAVIGATE_OUT', (e: TaxiNavigateOutProps) => {
-    dispatch('taxi.navigateOut', e)
+    dispatch('taxi:navigateOut', e)
   })
     
   // This event is sent everytime a `data-taxi-view` is added to the DOM
@@ -98,7 +98,7 @@ function init() {
       }
     })
 
-    dispatch('taxi.navigateIn', e)
+    dispatch('taxi:navigateIn', e)
   })
 
   // This event is sent everytime the `done()` method is called in the `onEnter()` method of a transition
@@ -115,7 +115,7 @@ function init() {
     viewContainer?.focus({ preventScroll: true })
     a11yStatus.text = document.title
 
-    dispatch('taxi.navigateEnd', e)
+    dispatch('taxi:navigateEnd', e)
   })
 
   window.app.taxi = taxi

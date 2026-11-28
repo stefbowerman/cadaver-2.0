@@ -1,5 +1,5 @@
-import BreakpointsController, { type BreakpointChangeEvent } from '@/core/breakpointsController'
-import CartAPI, { type CartAPIEvent } from '@/core/cartAPI'
+import type { BreakpointChangeEvent } from '@/core/breakpointsController'
+import type { CartAPIEvent } from '@/core/cartAPI'
 import { isObject, isThemeEditor } from '@/core/utils'
 import { ThemeEditorBlockDeselectEvent, ThemeEditorBlockSelectEvent } from '@/types/shopify';
 
@@ -76,7 +76,7 @@ export default class BaseComponent {
     }    
 
     if (this.#settings.watchBreakpoint) {
-      window.addEventListener(BreakpointsController.EVENTS.CHANGE, this.onBreakpointChange)
+      window.addEventListener('breakpoint:change', this.onBreakpointChange)
     }
 
     if (this.#settings.watchScroll) {
@@ -84,7 +84,7 @@ export default class BaseComponent {
     }
 
     if (this.#settings.watchCartUpdate) {
-      window.addEventListener(CartAPI.EVENTS.UPDATE, this.onCartUpdate)
+      window.addEventListener('cart:update', this.onCartUpdate)
     }
 
     if (isThemeEditor()) {
@@ -106,7 +106,7 @@ export default class BaseComponent {
     }
 
     if (this.#settings.watchBreakpoint) {
-      window.removeEventListener(BreakpointsController.EVENTS.CHANGE, this.onBreakpointChange)
+      window.removeEventListener('breakpoint:change', this.onBreakpointChange)
     }
 
     if (this.#settings.watchScroll) {
@@ -114,7 +114,7 @@ export default class BaseComponent {
     }
 
     if (this.#settings.watchCartUpdate) {
-      window.removeEventListener(CartAPI.EVENTS.UPDATE, this.onCartUpdate)
+      window.removeEventListener('cart:update', this.onCartUpdate)
     }
 
     if (isThemeEditor()) {
