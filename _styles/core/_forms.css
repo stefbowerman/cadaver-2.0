@@ -81,16 +81,10 @@ input[type="number"] {
     /* @apply hover:border-accent-border active:bg-bground-secondary focus:bg-bground-secondary; */
   }
 
-  &:has(input:focus-visible),
-  &:has(select:focus-visible),
-  &:has(textarea:focus-visible) {
-    @apply outline-none; /* Applies outline-width and offset */
-    @apply outline-blue;
-
-    input {
-      @apply outline-none;
-    }    
-  }  
+  /* Ring on the wrapper: overflow-hidden would clip the field's own ring. Matches *:focus-visible in app.css */
+  &:has(:is(input, select, textarea):focus-visible) {
+    @apply outline-(length:--default-border-width) outline-solid outline-offset-3 outline-foreground;
+  }
 
   &:has([aria-invalid="true"]) {
     @apply border-red;
@@ -128,6 +122,10 @@ input[type="number"] {
     &[disabled] {
       @apply cursor-not-allowed;
     }
+
+    &:focus-visible {
+      @apply outline-none; /* Wrapper draws the ring */
+    }
   }
 
   input,
@@ -145,6 +143,10 @@ input[type="number"] {
 
   button {
     @apply h-full;
+
+    &:focus-visible {
+      @apply -outline-offset-2; /* Inset so .form-control's overflow-hidden doesn't clip it */
+    }
   }
 
   &:first-child {
@@ -219,9 +221,14 @@ input[type="number"] {
 .quantity-adjuster {
   @apply h-full inline-flex items-stretch justify-between rounded border;
 
+  /* Ring on the wrapper when the number field has focus. Matches *:focus-visible in app.css */
+  &:has(input:focus-visible) {
+    @apply outline-(length:--default-border-width) outline-solid outline-offset-3 outline-foreground;
+  }
+
   button,
   input[type="number"] {
-    @apply bg-transparent outline-none;
+    @apply bg-transparent;
   }
 
   button {
@@ -235,21 +242,13 @@ input[type="number"] {
       @apply pl-[4px];
     }
 
-    /* 
     &:focus-visible {
-      @apply outline-accent-focus;
-    }  
-    */  
+      @apply -outline-offset-2;
+    }
 
     &[disabled] {
       @apply opacity-50;
     }
-
-    /*
-    &:not([disabled]) {
-      @apply hover:text-fground-tertiary;
-    }
-    */
 
     svg {
       width: 8px;
@@ -259,6 +258,10 @@ input[type="number"] {
 
   input[type="number"] {
     @apply flex-1 min-w-4 text-center appearance-none font-sans text-base;
+
+    &:focus-visible {
+      @apply outline-none; /* Wrapper draws the ring */
+    }
   }
 }
 
@@ -274,7 +277,6 @@ input[type="number"] {
   }
 
   input:focus-visible + label {
-    /* This matches *:focus-visible styles in app.css */
     @apply outline-(length:--default-border-width) outline-solid outline-offset-3 outline-foreground;
   }
 
