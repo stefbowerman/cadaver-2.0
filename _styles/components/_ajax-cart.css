@@ -7,10 +7,10 @@
   --z-empty: 4;
   --z-header: 5;
 
-  @apply fixed z-(--z-ajax-cart) top-0 right-0 h-screen w-full max-w-[min(90vw,500px)] bg-white;
+  @apply fixed z-(--z-ajax-cart) top-0 right-0 h-dvh w-full max-w-[min(90vw,500px)] bg-background;
+
   @apply translate-x-full;
   transition: var(--transition-drawer-out);
-
   pointer-events: none;
 
   &:not([aria-hidden="true"]) {
@@ -57,7 +57,7 @@
 
   /* List of item details */
   ul {
-    @apply text-sm
+    @apply text-sm;
   }
 
   img {
@@ -84,7 +84,7 @@
 }
 
 .ajax-cart__empty {
-  @apply absolute top-0 left-0 size-full flex flex-col justify-center bg-white;
+  @apply absolute top-0 left-0 size-full flex flex-col justify-center bg-background;
   z-index: var(--z-empty);  
 
   /* @TODO...something about this inner padding? */

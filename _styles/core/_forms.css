@@ -44,7 +44,7 @@ input[type="number"] {
   }
 
   label {
-    @apply font-medium text-black mb-1 text-sm;
+    @apply font-medium mb-1 text-sm;
   }
 
   .form-group__helper,
@@ -65,28 +65,20 @@ input[type="number"] {
 /* Markup / styling is heavily inspired by -> https://primer.style/components/text-input/react/alpha */
 .form-control {
   @apply relative w-full flex items-stretch gap-x-2 appearance-none overflow-hidden;
-  @apply border border-black rounded;
-  @apply text-black;
+  @apply border border-foreground rounded;
 
   transition-property: background-color, border-color, color;
   transition-duration: 250ms;
   transition-timing-function: ease;
 
-  /* Add hover states */
-  @apply hover:border-black active:border-black focus:border-black;
-
   /* When disabled... */
   &:has([aria-disabled="true"]),
   &:has([disabled]) {
     @apply cursor-not-allowed;
-    @apply bg-[#DDD];
+    @apply bg-foreground/10;
 
     /* Kill hover states - override with the default styles */
     /* @apply hover:border-accent-border active:bg-bground-secondary focus:bg-bground-secondary; */
-  }
-
-  &:focus-within {
-    @apply border-black;
   }
 
   &:has(input:focus-visible),
@@ -129,7 +121,8 @@ input[type="number"] {
   input,
   select,
   textarea {
-    @apply w-full px-3 placeholder-grey;
+    /* @NOTE - Must be above 4.5:1 contrast ratio for WCAG 2.1 AA compliance */
+    @apply w-full px-3 placeholder-foreground/60;
 
     &[aria-disabled="true"],
     &[disabled] {
@@ -185,11 +178,12 @@ input[type="number"] {
   height: 20px;
   margin-top: 0.15em;
   vertical-align: top;
-  background-color: #fff;
+  background-color: transparent;
   background-repeat: no-repeat;
   background-position: center;
   background-size: contain;
-  border: 1px solid rgba(0,0,0,.25);
+  /* WCAG 1.4.11 asks for at least 3:1 */
+  border: 1px solid color-mix(in srgb, currentColor 50%, transparent);
   /* border: none; */
   -webkit-appearance: none;
   -moz-appearance: none;
@@ -203,7 +197,7 @@ input[type="number"] {
 
   &[type="radio"] {
     border-radius: 50%;
-    border: 1px solid black;
+    border: 1px solid currentColor;
   }
 
   &:checked {
@@ -281,7 +275,7 @@ input[type="number"] {
 
   input:focus-visible + label {
     /* This matches *:focus-visible styles in app.css */
-    @apply outline-(length:--default-border-width) outline-solid outline-offset-3 outline-black;
+    @apply outline-(length:--default-border-width) outline-solid outline-offset-3 outline-foreground;
   }
 
   input:disabled + label {
@@ -312,16 +306,16 @@ input[type="number"] {
 
 /* START - Chip Input */
 .chip-input {
-  @apply inline-block py-2 px-4 border border-black rounded leading-none;
+  @apply inline-block py-2 px-4 border border-foreground rounded leading-none;
 }
 
 .composable-input input:checked + label .chip-input {
-  @apply bg-black text-white;
+  @apply bg-foreground text-background;
 }
 
 @media (hover: hover) {
   .composable-input input:enabled:not(:checked) + label:hover .chip-input {
-    @apply bg-black/10;
+    @apply bg-foreground/10;
   }
 }
 /* END - Chip Input */
@@ -344,9 +338,9 @@ input[type="number"] {
     background: linear-gradient(
       to top right,
       transparent calc(50% - 2px),
-      #fff calc(50% - 2px) calc(50% - 1px),
-      var(--color-black) calc(50% - 1px) calc(50% + 1px),
-      #fff calc(50% + 1px) calc(50% + 2px),
+      var(--color-background) calc(50% - 2px) calc(50% - 1px),
+      var(--color-foreground) calc(50% - 1px) calc(50% + 1px),
+      var(--color-background) calc(50% + 1px) calc(50% + 2px),
       transparent calc(50% + 2px)
     );
   }
