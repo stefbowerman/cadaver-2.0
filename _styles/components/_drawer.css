@@ -1,6 +1,5 @@
 .drawer {
-  @apply fixed z-(--z-drawer) top-0 h-[100dvh] w-full max-w-[min(90vw,500px)];
-  @apply bg-white;
+  @apply fixed z-(--z-drawer) top-0 h-[100dvh] w-full max-w-[min(90vw,500px)] bg-background;
 
   transition: var(--transition-drawer-out);
 
@@ -15,20 +14,5 @@
   &:not([aria-hidden="true"]) {
     @apply translate-x-0;
     transition: var(--transition-drawer-in);
-  }
-}
-
-.backdrop {
-  @apply fixed z-(--z-backdrop) top-0 left-0 size-full pointer-events-none cursor-pointer;
-
-  background-color: var(--backdrop-color);
-  opacity: 0;
-  transition: var(--transition-backdrop-out);
-
-  &:not([aria-hidden="true"]) {
-    @apply pointer-events-auto;
-
-    opacity: var(--backdrop-opacity);
-    transition: var(--transition-backdrop-in);
   }
 }

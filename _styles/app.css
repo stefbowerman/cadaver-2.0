@@ -8,6 +8,9 @@
   --color-green: #0F0;
   --color-grey: #999;
 
+  --color-foreground: var(--color-black);
+  --color-background: var(--color-white);  
+
   --spacing-container: 1rem;
 
   --font-sans: 'Helvetica Neue LT', sans-serif;
@@ -44,7 +47,7 @@
     --lazy-image-transition-duration: 0.32s;
     --lazy-image-transition: opacity var(--lazy-image-transition-timing-function, ease-in) var(--lazy-image-transition-duration, 0.25s);    
 
-    --backdrop-color: #000;
+    --backdrop-color: var(--color-black);
     --backdrop-opacity: 0.6;      
 
     --header-height: 65px;
@@ -109,7 +112,7 @@
   }
 
   body {
-    @apply font-sans font-normal bg-white text-black text-base;
+    @apply font-sans font-normal bg-background text-foreground text-base;
 
     text-rendering: optimizeLegibility;
     -moz-osx-font-smoothing: grayscale;
@@ -158,7 +161,7 @@
   }
 
   *:focus-visible {
-    @apply outline-(length:--default-border-width) outline-solid outline-offset-3 outline-black;
+    @apply outline-(length:--default-border-width) outline-solid outline-offset-3 outline-foreground;
   }   
 
   /* Containers focused by script (Taxi navigation, skip link) aren't controls, so no ring */
@@ -232,7 +235,6 @@ img.lazy-image {
 }
 
 
-@import './core/_pills.css';
 @import './core/_layout.css';
 @import './core/_rte.css';
 @import './core/_tables.css';
@@ -251,6 +253,7 @@ img.lazy-image {
 @import './components/_newsletter-form.css';
 @import './components/_ajax-cart.css';
 @import './components/_drawer.css';
+@import './components/_backdrop.css';
 @import './components/_policy.css';
 @import './components/_product-card.css';
 @import './components/_accordion.css';
