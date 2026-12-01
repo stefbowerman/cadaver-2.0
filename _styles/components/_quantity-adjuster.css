@@ -1,0 +1,46 @@
+.quantity-adjuster {
+  @apply h-full inline-flex items-stretch justify-between rounded border;
+
+  /* Ring on the wrapper when the number field has focus. Matches *:focus-visible in app.css */
+  &:has(input:focus-visible) {
+    @apply outline-(length:--default-border-width) outline-solid outline-offset-3 outline-foreground;
+  }
+
+  button,
+  input[type="number"] {
+    @apply bg-transparent;
+  }
+
+  button {
+    @apply inline-flex items-center justify-center px-[11px];
+
+    &:first-child {
+      @apply pr-[4px];
+    }
+
+    &:last-child {
+      @apply pl-[4px];
+    }
+
+    &:focus-visible {
+      @apply -outline-offset-2;
+    }
+
+    &[disabled] {
+      @apply opacity-50;
+    }
+
+    svg {
+      width: 8px;
+      height: auto;
+    }
+  }
+
+  input[type="number"] {
+    @apply flex-1 min-w-4 text-center appearance-none font-sans text-base;
+
+    &:focus-visible {
+      @apply outline-none; /* Wrapper draws the ring */
+    }
+  }
+}
