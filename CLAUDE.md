@@ -183,6 +183,8 @@ Typed in `_scripts/types/window.d.ts`:
 
 **`snippets/drawer.liquid`** — renders a drawer element. Accepts an `origin` parameter (`'left'` or `'right'`, defaults to `'left'`) which controls slide-in direction via the `drawer--left` / `drawer--right` CSS modifier class.
 
+**`snippets/modal.liquid`** — renders a centered modal for `_scripts/components/modal/index.ts`. Same params as `drawer.liquid` minus `origin`. Outside clicks land on the `.modal` scroll layer itself; its `::before` is the background (reuses the `--backdrop-*` vars, not the Backdrop component).
+
 ### Theme Editor Integration
 
 `SectionManager` routes all Shopify theme editor events to section instances by matching `sectionId`. Sections receive: `onSectionSelect`, `onSectionDeselect`, `onSectionReorder`, `onBlockSelect`, `onBlockDeselect`, `onUnload`.
