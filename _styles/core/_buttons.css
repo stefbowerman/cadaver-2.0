@@ -53,15 +53,14 @@ button:is([disabled], [aria-disabled="true"]) {
   }
 }
 
-/* Variants: override the --btn-* vars only, e.g.
-  .btn-secondary {
-    --btn-bg: transparent;
-    --btn-fg: var(--color-foreground);
-    --btn-border: var(--color-foreground);
-    --btn-bg-hover: var(--color-foreground);
-    --btn-fg-hover: var(--color-background);
-  }
-*/
+/* Variants: override the --btn-* vars only */
+.btn-secondary {
+  --btn-bg: green;
+  --btn-fg: Cornsilk;
+  --btn-border: Cornsilk;
+  --btn-bg-hover: MediumSeaGreen;
+  --btn-fg-hover: Cornsilk;
+}
 
 .btn-block {
   @apply w-full flex-1;
