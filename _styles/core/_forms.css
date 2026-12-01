@@ -166,25 +166,31 @@ input[type="number"] {
   & + & {
     margin-top: 0.5rem;
   }
+
+  &:has(:disabled) {
+    label {
+      @apply opacity-50;
+    }
+
+    input,
+    label {
+      @apply cursor-not-allowed;
+    }
+  }
 }
 
+/* Custom checkbox / radio: native control hidden, mark drawn with ::before */
 .form-check-input {
+  appearance: none;
+  display: inline-grid;
+  place-content: center; /* Centers the ::before mark */
   width: 20px;
   height: 20px;
   margin-top: 0.15em;
   vertical-align: top;
-  background-color: transparent;
-  background-repeat: no-repeat;
-  background-position: center;
-  background-size: contain;
-  /* WCAG 1.4.11 asks for at least 3:1 */
-  border: 1px solid color-mix(in srgb, currentColor 50%, transparent);
-  /* border: none; */
-  -webkit-appearance: none;
-  -moz-appearance: none;
-  appearance: none;
-  -webkit-print-color-adjust: exact;
-  print-color-adjust: exact;
+  border: var(--default-border-width) solid var(--color-foreground); /* WCAG 1.4.11 asks for at least 3:1 */
+  background-color: var(--color-background);
+  print-color-adjust: exact; /* Keep the mark when printing with backgrounds off */
 
   &[type="checkbox"] {
     border-radius: 5px;
@@ -192,14 +198,65 @@ input[type="number"] {
 
   &[type="radio"] {
     border-radius: 50%;
-    border: 1px solid currentColor;
   }
 
-  &:checked {
-    &[type="checkbox"] {
-      background-image: url('data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" width="12.584" height="10.259" viewBox="0 0 12.584 10.259"><path id="Path_1501" data-name="Path 1501" d="M37.724,283.022l-5.808,5.808L29.587,286.5l-1.516,1.514,2.327,2.328,0,0,1.514,1.517,7.33-7.327Z" transform="translate(-27.364 -282.314)" fill="%23295024" stroke="rgba(0,0,0,0)" stroke-miterlimit="10" stroke-width="1"/></svg>');
-      background-size: 70% 70%;
-      background-position: center;
+  /* The mark - hidden until checked */
+  &::before {
+    content: '';
+    background-color: var(--color-foreground);
+    print-color-adjust: exact;
+    scale: 0;
+  }
+
+  /* Checkmark - SVG only supplies the shape, the color comes from background-color */
+  &[type="checkbox"]::before {
+    width: 14px;
+    height: 14px;
+    mask: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'><path d='M3 8.5l3.5 3.5L13 4.5' fill='none' stroke='black' stroke-width='2.5'/></svg>") center / contain no-repeat;
+  }
+
+  /* Indeterminate checkbox (set via JS) - a dash instead of the checkmark. Scoped to checkbox: radios match :indeterminate when no radio in the group is checked */
+  &[type="checkbox"]:indeterminate::before {
+    height: 2px;
+    width: 10px;
+    mask: none;
+    scale: 1;
+  }
+
+  /* Radio dot */
+  &[type="radio"]::before {
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+  }
+
+  &:checked::before {
+    scale: 1;
+  }
+
+  &:disabled {
+    @apply bg-foreground/10;
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    &::before {
+      transition: scale 120ms ease;
+    }
+  }
+
+  /* Windows High Contrast replaces background colors, which would hide the mark */
+  @media (forced-colors: active) {
+    &::before {
+      forced-color-adjust: none;
+      background-color: CanvasText;
+    }
+
+    &:disabled {
+      border-color: GrayText;
+
+      &::before {
+        background-color: GrayText;
+      }
     }
   }
 }
