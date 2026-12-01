@@ -1,0 +1,34 @@
+.modal {
+  --modal-max-w: 600px;
+
+  /* flex + m-auto on the dialog centers it, but lets it scroll from the top when it's taller than the viewport */
+  @apply fixed z-(--z-modal) inset-0 flex py-8 px-container overflow-y-auto overscroll-contain;
+
+  &::before {
+    content: '';
+    @apply fixed inset-0 bg-(--backdrop-color) opacity-0 cursor-pointer;
+
+    transition: var(--transition-backdrop-out);
+  }
+
+  &[aria-hidden="true"] {
+    @apply pointer-events-none;
+  }
+
+  &:not([aria-hidden="true"])::before {
+    opacity: var(--backdrop-opacity);
+    transition: var(--transition-backdrop-in);
+  }
+}
+
+.modal__dialog {
+  @apply relative m-auto w-full max-w-(--modal-max-w) bg-background opacity-0 translate-y-5;
+
+  transition: var(--transition-modal-out);
+
+  .modal:not([aria-hidden="true"]) & {
+    @apply opacity-100 translate-y-0;
+
+    transition: var(--transition-modal-in);
+  }
+}

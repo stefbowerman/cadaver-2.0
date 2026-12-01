@@ -21,6 +21,7 @@
   --z-backdrop: 199;
   --z-ajax-cart: 200;
   --z-drawer: 200;
+  --z-modal: 300;
   --z-skip: 10000;
 
   --aspect-product: 0.8;
@@ -41,6 +42,8 @@
     --transition-drawer-out: translate 450ms cubic-bezier(0.51, 0.22, 0.12, 1);
     --transition-backdrop-in: opacity 450ms cubic-bezier(0.48, 0.19, 0.15, 0.8);
     --transition-backdrop-out: opacity 400ms cubic-bezier(0.42, 0, 0.51, 0.79);
+    --transition-modal-in: opacity 450ms cubic-bezier(0.48, 0.19, 0.15, 0.8), translate 600ms cubic-bezier(0.34, 0.38, 0, 1);
+    --transition-modal-out: opacity 300ms cubic-bezier(0.42, 0, 0.51, 0.79), translate 450ms cubic-bezier(0.51, 0.22, 0.12, 1);
 
     /* Set these as CSS variables so they can be adjusted via inline styling or modifier classes if necessary */
     --lazy-image-transition-timing-function: cubic-bezier(0.42, 0.33, 0.21, 0.82);
@@ -120,7 +123,8 @@
   }
 
   body.ajax-cart-open,
-  body.drawer-open {
+  body.drawer-open,
+  body.modal-open {
     @apply overflow-hidden;
   }    
 
@@ -157,7 +161,7 @@
   }
 
   ::selection {
-    /* Set the background and text color for selected text */
+    @apply bg-foreground text-background;
   }
 
   *:focus-visible {
@@ -253,6 +257,7 @@ img.lazy-image {
 @import './components/_newsletter-form.css';
 @import './components/_ajax-cart.css';
 @import './components/_drawer.css';
+@import './components/_modal.css';
 @import './components/_backdrop.css';
 @import './components/_policy.css';
 @import './components/_product-card.css';

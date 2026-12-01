@@ -16,6 +16,7 @@
   endunless
 
   assign display_title = title_html | default: title
+  assign label = display_title | strip_html | strip | default: 'Drawer'
 -%}
 
 <div
@@ -26,7 +27,8 @@
   data-component="{{ component | default: 'drawer' }}"
   aria-hidden="true"
   role="dialog"
-  aria-label="{{ title | default: 'Drawer' | escape }}"
+  aria-label="{{ label | escape }}"
+  tabindex="-1"
   inert
 >
   <div
@@ -39,7 +41,7 @@
       <button
         type="button"
         data-close
-        aria-label="Close {{ title | default: 'drawer' | escape }}"
+        aria-label="Close {{ label | escape }}"
       >Close</button>
     </div>
 
