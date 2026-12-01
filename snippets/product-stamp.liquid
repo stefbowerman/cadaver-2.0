@@ -1,0 +1,65 @@
+{% doc %}
+  @param {product} product - The product to display - required
+  @param {string} [loading] - Optional loading attribute for the image - defaults to "lazy"
+  @param {string} [fetchpriority] - Optional fetch priority attribute for the image - defaults to "auto"
+  @param {string} [sizes] - Optional sizes attribute for the image - defaults to sizes for results grid
+  @param {number} [image_min_width] - Optional minimum width for the image - defaults to 100
+  @param {number} [image_max_width] - Optional maximum width for the image - defaults to 300  
+
+  @example
+  {% render 'product-stamp',
+             product: product,
+             loading: 'eager',
+             sizes: '(max-width: 767.98px) 100vw, 25vw',
+             image_min_width: 500,
+             image_max_width: 900,
+  %}
+{% enddoc %}
+
+{% if product %}
+  {%- liquid
+    assign loading = loading | default: 'lazy'
+    assign fetchpriority = fetchpriority | default: 'auto'
+    assign image_min_width = image_min_width | default: 100
+    assign image_max_width = image_max_width | default: 300
+    assign sizes = sizes | default: '(min-width: 768px) 200px, 33vw'
+    assign image_class = ''
+
+    capture image_widths
+      render 'image-widths', min_width: image_min_width, max_width: image_max_width
+    endcapture
+
+    if loading == 'lazy'
+      assign image_class = 'lazy-image'
+    endif
+
+    assign product_url = product.url
+    if collection and collection.handle != 'all'
+      assign product_url = product.url | within: collection
+    endif
+  -%}
+
+  <div>
+    <a
+      href="{{ product_url }}"
+      class="flex flex-col gap-4"
+    >
+      {% if product.featured_image %}
+        <div>
+          {{ product.featured_image
+            | image_url: width: image_max_width
+            | image_tag:
+              loading: loading,
+              fetchpriority: fetchpriority,
+              widths: image_widths,
+              class: image_class,
+              sizes: sizes
+            | replace: '<img ', '<img alt="" '
+          }}
+        </div>
+      {% endif %}         
+
+      <div class="text-center text-sm">{{ product.title }}</div>
+    </a>
+  </div>
+{% endif %}
