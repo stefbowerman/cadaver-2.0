@@ -135,6 +135,8 @@ const classes = {
 
 **CSS state management:** Prefer HTML attributes (especially ARIA attributes) as CSS hooks over creating new state classes. Use selectors like `[aria-hidden="false"]`, `:not([aria-expanded="true"])`, `:has([aria-current="page"])` instead of `.is-open`, `.is-active`, etc. This keeps state management centralized in the DOM and reduces duplication between JavaScript and CSS. Only create new classes for non-state styling purposes.
 
+**Reduced motion:** `app.css` forces `animation-duration`/`transition-duration` to `0.01ms !important` inside `@layer base`. Layered `!important` beats unlayered `!important`, so any override (e.g. a CSS animation used as a timer, like `toast-timer` in `_toast.css`) must also live in `@layer base`.
+
 **ARIA attributes:** When adding code that sets aria- attributes, always review and use the pre-existing helper functions in `@/core/utils/a11y.ts` — `setAriaFlag()`, `setAriaState()`, `setAriaCurrent()`, and `setLinkAriaCurrent()`. These handle the correct behavior for different aria attribute types (flags vs. states vs. `aria-current`). Do not set aria attributes directly; use these functions instead.
 
 ### `_scripts` Directory Structure
@@ -160,6 +162,7 @@ const classes = {
 - `@/core/sectionRenderService` — fetches Section Rendering API DOM with caching and in-flight dedupe. `getSectionDom(sectionId, url)` for the current page; `getSectionDomByUrl(fullUrl, abortKey)` for any other URL (e.g. predictive search). A new call with the same `abortKey` cancels the previous fetch
 - `@/core/sectionManager` — manages section instances and theme editor event routing
 - **App events** — every app-wide window event is declared in `AppEventMap` (`_scripts/types/window.d.ts`). Add new events there first, then `dispatch('namespace:event', detail)` from `@/core/utils/event` (pass `null` for events with no payload). Listen with plain `window.addEventListener('namespace:event', …)` — names and payloads are type-checked. Don't create `EVENTS` constant objects.
+- **Toasts** — `dispatch('toast:show', { message, type })` (`type`: `'info'` | `'success'` | `'error'`, default `'info'`) shows a dismissible notification via the global `Toaster` (`_scripts/components/toaster.ts`, created in `app.ts`). Use it for user-facing failures instead of building one-off error UI. Errors persist until dismissed; other types auto-hide (`--toast-autohide-duration`), so never put essential info or actions in a non-error toast. No-op on the password page (no Toaster in that bundle).
 - `@/core/lazyImageController` — IntersectionObserver-based lazy loading for `.lazy-image` elements
 - `@/core/gsap` — GSAP configured with custom easings (`slideEnter`, `slideLeave`) and utilities (`slideDown`, `slideUp`, `fadeIn`, `fadeOut`, `slideToggle`, `fadeToggle`); import gsap from here, not directly from the `gsap` package
 

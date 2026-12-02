@@ -50,6 +50,7 @@ Ready-to-use, interactive components with ARIA compliance and theme editor integ
 | Drawer | Slide-in drawer with focus trap, optional backdrop, and breakpoint-aware auto-close. | [`drawer/index.ts`](_scripts/components/drawer/index.ts) | [`drawer.liquid`](snippets/drawer.liquid) |
 | Accordion | Collapsible content panels with animated expand/collapse, single or multi-open modes. | [`accordion.ts`](_scripts/components/accordion.ts), [`accordionItem.ts`](_scripts/components/accordionItem.ts) | [`accordion-item.liquid`](snippets/accordion-item.liquid) |
 | Quantity Adjuster | Numeric input component with increment/decrement buttons, validation, and configurable min/max bounds. | [`quantityAdjuster.ts`](_scripts/components/quantityAdjuster.ts) | [`quantity-adjuster.liquid`](snippets/quantity-adjuster.liquid) |
+| Toast | Dismissible notifications with a polite live region, focus restore, pause-on-hover auto-hide, and GSAP enter/exit. | [`toaster.ts`](_scripts/components/toaster.ts) | — (generated in JS) |
 
 ## Newsletter Integration
 
