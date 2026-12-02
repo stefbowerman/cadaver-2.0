@@ -66,6 +66,13 @@ export default class PageTransition extends Transition {
       return Promise.resolve()
     }
 
+    // Jump instantly (scrollTo is synchronous here), so there's no scrollend to wait for
+    if (prefersReducedMotion()) {
+      window.scrollTo({ top: 0, behavior: 'instant' })
+      this.autoScrollCompleteFlag = true
+      return Promise.resolve()
+    }
+
     const p = new Promise<void>(resolve => {
       const onComplete = () => {
         this.autoScrollCompleteFlag = true

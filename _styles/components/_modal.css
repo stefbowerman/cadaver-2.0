@@ -16,7 +16,7 @@
   }
 
   &:not([aria-hidden="true"])::before {
-    opacity: var(--backdrop-opacity);
+    @apply opacity-100;
     transition: var(--transition-backdrop-in);
   }
 }

@@ -1,13 +1,9 @@
 .backdrop {
-  @apply fixed z-(--z-backdrop) top-0 left-0 size-full pointer-events-none cursor-pointer;
-  @apply bg-(--backdrop-color) opacity-0;
-
+  @apply fixed z-(--z-backdrop) top-0 left-0 size-full bg-(--backdrop-color) pointer-events-none opacity-0;
   transition: var(--transition-backdrop-out);
 
   &:not([aria-hidden="true"]) {
-    @apply pointer-events-auto opacity-(--backdrop-opacity);
-
-    opacity: var(--backdrop-opacity);
+    @apply pointer-events-auto opacity-100;
     transition: var(--transition-backdrop-in);
   }
 }
