@@ -1,0 +1,48 @@
+{% comment %} https://shopify.dev/docs/api/liquid/objects/predictive_search {% endcomment %} 
+{%- if predictive_search.performed -%}
+  {%- liquid
+    assign ids = ''
+    assign results_count = predictive_search.resources.products.size
+
+    capture results_html
+      for product in predictive_search.resources.products
+        echo '<li>'
+          render 'product-stamp', product: product, loading: 'eager'
+        echo '</li>'
+
+        assign ids = ids | append: product.id | append: ','
+      endfor
+    endcapture
+
+    comment
+      Sorting ensures that the key is consistent even if the order of the products changes.
+    endcomment
+    assign ids_arr = ids | split: ',' | sort
+    assign key = ids_arr | join: ',' | md5
+    
+    assign status = ''
+
+    if results_count == 0
+      assign status = 'general.search.no_results' | t
+    elsif results_count == 1
+      assign status = 'general.search.results_count_singular' | t
+    else
+      assign status = 'general.search.results_count_plural' | t: count: results_count
+    endif
+  %}
+  <div
+    data-predictive-search-results
+    data-key="{{ key | escape }}"
+    data-status="{{ status | escape }}"
+  >
+    {% if results_count > 0 %}
+      <ul class="grid grid-cols-3">
+        {{ results_html }}
+      </ul>
+    {% else %}
+      <div>
+        {{ 'general.search.no_results' | t }}
+      </div>
+    {% endif %}
+  </div>
+{%- endif -%}

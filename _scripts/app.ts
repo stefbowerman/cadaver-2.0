@@ -31,6 +31,7 @@ import HeaderSection from '@/sections/header'
 import FooterSection from '@/sections/footer'
 import MobileMenuSection from '@/sections/mobileMenu'
 import AJAXCartSection from '@/sections/ajaxCart'
+import QuickSearchSection from '@/sections/quickSearch'
 
 // window.app is always set by the inline script in snippets/head-scripts.liquid before this bundle runs
 window.app.taxi = null;
@@ -49,6 +50,7 @@ function init() {
   sectionManager.register(FooterSection)
   sectionManager.register(MobileMenuSection)
   sectionManager.register(AJAXCartSection)
+  sectionManager.register(QuickSearchSection)
 
   // Create a global A11yStatus to announce view changes
   const a11yStatus = A11yStatus.generate(document.body)

@@ -1,0 +1,51 @@
+{% capture content %}
+    <div>
+      {%- liquid
+        assign results_title_id = section.id | append: '-results-title'
+        assign results_container_id = section.id | append: '-results-container'
+
+        capture input_attributes
+          echo 'aria-controls="$$"' | replace: '$$', results_container_id
+        endcapture
+
+        render 'search-inline', id_prefix: section.id, input_placeholder: 'What are you looking for?', input_attributes: input_attributes, clear_button: true
+      -%}
+
+      <div>
+        <div>
+          <div id="{{ results_title_id }}" data-results-header hidden>
+            {% capture results_term_display %}<span data-results-term-display></span>{% endcapture %}
+
+            {{ 'general.search.results_for_html' | t: terms: results_term_display }}
+          </div>
+        </div>
+
+        <div
+          id="{{ results_container_id }}"
+          role="region"
+          aria-labelledby="{{ results_title_id }}"
+          data-results-container
+        >
+          {% comment %} See predictive-search.liquid for the content {% endcomment %}
+        </div>
+      </div>      
+    </div>
+{% endcapture %}
+
+<div data-section-id="{{ section.id }}" data-section-type="quick-search">
+  {% render 'modal',
+            id: section.id,
+            title: 'Quick Search',
+            content: content,
+            component: 'quick-search-modal',
+  %}
+</div>
+
+{% schema %}
+{
+  "name": "Quick Search",
+  "settings": [
+
+  ]
+}
+{% endschema %}

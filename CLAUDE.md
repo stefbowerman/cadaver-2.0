@@ -34,13 +34,13 @@ To build a single entry: `ENTRY=password vite build`. Each layout picks its bund
 ### Initialization Flow (`_scripts/app.ts`)
 
 1. `BreakpointsController` is instantiated and attached to `window.app.breakpointsController`
-2. A `SectionManager` is created and global sections are registered (header, footer, mobile menu, AJAX cart)
+2. A `SectionManager` is created and global sections are registered (header, footer, mobile menu, AJAX cart, quick search)
 3. Taxi.js is started with `BaseRenderer` as the default renderer
 4. `window.app.taxi` is set on the Taxi instance for global access
 
 ### Two-tier Section System
 
-**Global sections** (registered in `app.ts`) persist across page navigations — header, footer, mobile menu, AJAX cart.
+**Global sections** (registered in `app.ts`) persist across page navigations — header, footer, mobile menu, AJAX cart, quick search.
 
 **Page sections** (registered in `BaseRenderer.onEnter()`) are torn down on navigation and re-initialized for each new page — product, collection, article, blog, etc.
 
@@ -157,6 +157,7 @@ const classes = {
 - `@/core/utils/dom`, `string`, `currency`, `image` — domain-specific helpers
 - `@/core/breakpointsController` — fires `breakpoint:change` events on breakpoint change; breakpoints match Tailwind defaults (xs/sm/md/lg/xl/xxl)
 - `@/core/cartAPI` — Shopify AJAX cart API; fires `cart:update`, `cart:add`, `cart:change`, `cart:remove` window events
+- `@/core/sectionRenderService` — fetches Section Rendering API DOM with caching and in-flight dedupe. `getSectionDom(sectionId, url)` for the current page; `getSectionDomByUrl(fullUrl, abortKey)` for any other URL (e.g. predictive search). A new call with the same `abortKey` cancels the previous fetch
 - `@/core/sectionManager` — manages section instances and theme editor event routing
 - **App events** — every app-wide window event is declared in `AppEventMap` (`_scripts/types/window.d.ts`). Add new events there first, then `dispatch('namespace:event', detail)` from `@/core/utils/event` (pass `null` for events with no payload). Listen with plain `window.addEventListener('namespace:event', …)` — names and payloads are type-checked. Don't create `EVENTS` constant objects.
 - `@/core/lazyImageController` — IntersectionObserver-based lazy loading for `.lazy-image` elements
