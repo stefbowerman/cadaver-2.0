@@ -1,4 +1,3 @@
-{% comment %} @TODO - Convert form inputs to latest form-group styles {% endcomment %}
 <section data-section-id="{{ section.id }}" data-section-type="addresses">
   <div class="container">
     {%- capture actions -%}
@@ -61,52 +60,80 @@
 
                   <div class="form-group">
                     <label for="address-first-name-{{ form.id }}">First Name</label>
-                    <input type="text" id="address-first-name-{{ form.id }}" class="form-control" name="address[first_name]" value="{{ form.first_name }}" autocapitalize="words">
+                    <div class="form-control">
+                      <input type="text" id="address-first-name-{{ form.id }}" name="address[first_name]" value="{{ form.first_name }}" autocapitalize="words">
+                    </div>
                   </div>
 
                   <div class="form-group">
                     <label for="address-last-name-{{ form.id }}">Last Name</label>
-                    <input type="text" id="address-last-name-{{ form.id }}" class="form-control" name="address[last_name]" value="{{ form.last_name }}" autocapitalize="words">            
+                    <div class="form-control">
+                      <input type="text" id="address-last-name-{{ form.id }}" name="address[last_name]" value="{{ form.last_name }}" autocapitalize="words">
+                    </div>
                   </div>
 
                   <div class="form-group">
                     <label for="address-company-{{ form.id }}">Company</label>
-                    <input type="text" id="address-company-{{ form.id }}" class="form-control" name="address[company]" value="{{ form.company }}" autocapitalize="words">
+                    <div class="form-control">
+                      <input type="text" id="address-company-{{ form.id }}" name="address[company]" value="{{ form.company }}" autocapitalize="words">
+                    </div>
                   </div>
                   
                   <div class="form-group">
                     <label for="address-address1-{{ form.id }}">Address 1</label>
-                    <input type="text" id="address-address1-{{ form.id }}" class="form-control" name="address[address1]" value="{{ form.address1 }}" autocapitalize="words">
+                    <div class="form-control">
+                      <input type="text" id="address-address1-{{ form.id }}" name="address[address1]" value="{{ form.address1 }}" autocapitalize="words">
+                    </div>
                   </div>
                   
                   <div class="form-group">
                     <label for="address-address2-{{ form.id }}">Address 2</label>
-                    <input type="text" id="address-address2-{{ form.id }}" class="form-control" name="address[address2]" value="{{ form.address2 }}" autocapitalize="words">
+                    <div class="form-control">
+                      <input type="text" id="address-address2-{{ form.id }}" name="address[address2]" value="{{ form.address2 }}" autocapitalize="words">
+                    </div>
                   </div>
 
                   <div class="form-group">
                     <label for="address-city-{{ form.id }}">City</label>
-                    <input type="text" id="address-city-{{ form.id }}" class="form-control" name="address[city]" value="{{ form.city }}" autocapitalize="words">
+                    <div class="form-control">
+                      <input type="text" id="address-city-{{ form.id }}" name="address[city]" value="{{ form.city }}" autocapitalize="words">
+                    </div>
                   </div>
           
                   <div class="form-group">
                     <label for="address-country-{{ form.id }}">Country</label>
-                    <select id="address-country-{{ form.id }}" name="address[country]" class="form-control" data-default="{{ form.country }}">{{ country_option_tags }}</select>
+                    <div class="form-control">
+                      <select id="address-country-{{ form.id }}" name="address[country]" data-default="{{ form.country }}">{{ country_option_tags }}</select>
+
+                      <span class="form-control__affix">
+                        {{- 'icon-caret-down.svg' | inline_asset_content | replace: '<svg ', '<svg aria-hidden="true" focusable="false" ' -}}
+                      </span>
+                    </div>
                   </div>
 
                   <div id="address-province-container-{{ form.id }}" class="form-group" style="display:none">
                     <label for="address-province-{{ form.id }}">Province</label>
-                    <select id="address-province-{{ form.id }}" class="form-control" name="address[province]" data-default="{{ form.province }}"></select>
+                    <div class="form-control">
+                      <select id="address-province-{{ form.id }}" name="address[province]" data-default="{{ form.province }}"></select>
+
+                      <span class="form-control__affix">
+                        {{- 'icon-caret-down.svg' | inline_asset_content | replace: '<svg ', '<svg aria-hidden="true" focusable="false" ' -}}
+                      </span>
+                    </div>
                   </div>
           
                   <div class="form-group">
                     <label for="address-zip-{{ form.id }}">Zip</label>
-                    <input type="text" id="address-zip-{{ form.id }}" class="form-control" name="address[zip]" value="{{ form.zip }}" autocapitalize="characters">
+                    <div class="form-control">
+                      <input type="text" id="address-zip-{{ form.id }}" name="address[zip]" value="{{ form.zip }}" autocapitalize="characters">
+                    </div>
                   </div>
 
                   <div class="form-group">
                     <label for="address-phone-{{ form.id }}">Phone</label>
-                    <input type="tel" id="address-phone-{{ form.id }}" class="form-control" name="address[phone]" value="{{ form.phone }}">
+                    <div class="form-control">
+                      <input type="tel" id="address-phone-{{ form.id }}" name="address[phone]" value="{{ form.phone }}">
+                    </div>
                   </div>
 
                   <div class="form-group">
@@ -161,52 +188,80 @@
 
           <div class="form-group">
             <label for="address-first-name-new">First Name</label>
-            <input type="text" id="address-first-name-new" class="form-control" name="address[first_name]" value="{{ form.first_name }}" autocapitalize="words">
+            <div class="form-control">
+              <input type="text" id="address-first-name-new" name="address[first_name]" value="{{ form.first_name }}" autocapitalize="words">
+            </div>
           </div>
 
           <div class="form-group">
             <label for="address-last-name-new">Last Name</label>
-            <input type="text" id="address-last-name-new" class="form-control" name="address[last_name]" value="{{ form.last_name }}" autocapitalize="words">
+            <div class="form-control">
+              <input type="text" id="address-last-name-new" name="address[last_name]" value="{{ form.last_name }}" autocapitalize="words">
+            </div>
           </div>
 
           <div class="form-group">
             <label for="address-company-new">Company</label>
-            <input type="text" id="address-company-new" class="form-control" name="address[company]" value="{{ form.company }}" autocapitalize="words">
+            <div class="form-control">
+              <input type="text" id="address-company-new" name="address[company]" value="{{ form.company }}" autocapitalize="words">
+            </div>
           </div>
 
           <div class="form-group">
             <label for="address-address1-new">Address 1</label>
-            <input type="text" id="address-address1-new" class="form-control" name="address[address1]" value="{{ form.address1 }}" autocapitalize="words">
+            <div class="form-control">
+              <input type="text" id="address-address1-new" name="address[address1]" value="{{ form.address1 }}" autocapitalize="words">
+            </div>
           </div>
 
           <div class="form-group">
             <label for="address-address2-new">Address 2</label>
-            <input type="text" id="address-address2-new" class="form-control" name="address[address2]" value="{{ form.address2 }}" autocapitalize="words">
+            <div class="form-control">
+              <input type="text" id="address-address2-new" name="address[address2]" value="{{ form.address2 }}" autocapitalize="words">
+            </div>
           </div>
 
           <div class="form-group">
             <label for="address-city-new">City</label>
-            <input type="text" id="address-city-new" class="form-control" name="address[city]" value="{{ form.city }}" autocapitalize="words">
+            <div class="form-control">
+              <input type="text" id="address-city-new" name="address[city]" value="{{ form.city }}" autocapitalize="words">
+            </div>
           </div>
 
           <div class="form-group">
             <label for="address-country-new">Country</label>
-            <select id="address-country-new" name="address[country]" class="form-control" data-default="{{ form.country }}">{{ country_option_tags }}</select>
+            <div class="form-control">
+              <select id="address-country-new" name="address[country]" data-default="{{ form.country }}">{{ country_option_tags }}</select>
+
+              <span class="form-control__affix">
+                {{- 'icon-caret-down.svg' | inline_asset_content | replace: '<svg ', '<svg aria-hidden="true" focusable="false" ' -}}
+              </span>
+            </div>
           </div>
 
           <div class="form-group" id="address-province-container-new" style="display:none">
             <label for="address-province-new">Province</label>
-            <select id="address-province-new" class="form-control" name="address[province]" data-default="{{ form.province }}"></select>
+            <div class="form-control">
+              <select id="address-province-new" name="address[province]" data-default="{{ form.province }}"></select>
+
+              <span class="form-control__affix">
+                {{- 'icon-caret-down.svg' | inline_asset_content | replace: '<svg ', '<svg aria-hidden="true" focusable="false" ' -}}
+              </span>
+            </div>
           </div>
 
           <div class="form-group">
             <label for="address-zip-new">Zip</label>
-            <input type="text" id="address-zip-new" class="form-control" name="address[zip]" value="{{ form.zip }}" autocapitalize="characters">
+            <div class="form-control">
+              <input type="text" id="address-zip-new" name="address[zip]" value="{{ form.zip }}" autocapitalize="characters">
+            </div>
           </div>
 
           <div class="form-group">
             <label for="address-phone-new">Phone</label>
-            <input type="tel" id="address-phone-new" class="form-control" name="address[phone]" value="{{ form.phone }}">
+            <div class="form-control">
+              <input type="tel" id="address-phone-new" name="address[phone]" value="{{ form.phone }}">
+            </div>
           </div>
 
           <div class="form-group">
