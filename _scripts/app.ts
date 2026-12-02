@@ -18,6 +18,7 @@ import {
 import { dispatch } from '@/core/utils/event'
 
 import A11yStatus from '@/components/a11y/a11yStatus'
+import Toaster from '@/components/toaster'
 
 // Renderers
 import BaseRenderer from '@/renderers/base'
@@ -54,6 +55,9 @@ function init() {
 
   // Create a global A11yStatus to announce view changes
   const a11yStatus = A11yStatus.generate(document.body)
+
+  // Create a global Toaster for dismissible notifications (trigger with dispatch('toast:show', ...))
+  Toaster.generate(document.body)
 
   // START Taxi
   if (isThemeEditor()) {

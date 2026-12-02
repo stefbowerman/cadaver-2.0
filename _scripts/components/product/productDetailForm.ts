@@ -1,5 +1,6 @@
 import CartAPI from '@/core/cartAPI'
 import { setAriaFlag } from '@/core/utils/a11y'
+import { dispatch } from '@/core/utils/event'
 import type { LiteProduct, LiteVariant } from '@/types/shopify'
 
 import BaseComponent from '@/components/base'
@@ -144,7 +145,7 @@ export default class ProductDetailForm extends BaseComponent {
   }
 
   onAddFail(e: Error) {
-    this.a11yStatus.text = e.message || 'Error adding to cart'
+    dispatch('toast:show', { message: e.message || 'Error adding to cart', type: 'error' })
     setAriaFlag(this.form, 'aria-busy', false)
     this.atcButton.onAddFail(e)
   }  

@@ -1,0 +1,84 @@
+/*
+  Registered so the timer has a real property to animate (1 → 0).
+  inherits: true so descendants and pseudo-elements (the progress bar) can read it
+*/
+@property --toast-progress {
+  syntax: '<number>';
+  inherits: true;
+  initial-value: 1;
+}
+
+@keyframes toast-timer {
+  to { --toast-progress: 0; }
+}
+
+.toaster {
+  @apply fixed z-(--z-toast) inset-x-0 bottom-0 px-container flex flex-col items-center pointer-events-none;
+}
+
+.toast {
+  --toast-autohide-duration: 5s;
+
+  @apply w-full max-w-[min(500px,100%)] overflow-hidden;
+
+  /* The auto-hide timer: when this ends, JS closes the toast */
+  &[data-autohide] {
+    animation: toast-timer var(--toast-autohide-duration) linear forwards;
+  }
+
+  /* Pause while the user is reading or interacting with it; resumes with the remaining time */
+  &:is(:hover, :focus-within) {
+    animation-play-state: paused;
+  }
+
+}
+
+/*
+  app.css forces animation-duration to 0.01ms for reduced motion, which would close the toast instantly.
+  That rule is !important inside @layer base, and layered !important beats unlayered !important,
+  so this override has to live in the same layer (where normal specificity applies again).
+*/
+@layer base {
+  @media (prefers-reduced-motion: reduce) {
+    .toast[data-autohide] {
+      animation-duration: var(--toast-autohide-duration) !important;
+    }
+  }
+}
+
+.toast__inner {
+  /* mb instead of a gap or padding on .toast: .toast is border-box, so its height can't animate below its own padding (causes a jump) */
+  @apply flex items-center justify-between gap-3 mb-2 py-2 px-3 bg-background border rounded pointer-events-auto;
+
+  .toast[data-type="error"] & {
+    @apply border-red;
+  }
+
+  .toast[data-type="success"] & {
+    @apply border-green;
+  }
+}
+
+/* Auto-hide progress bar: purely visual, delete this block to remove it (the timer works without it) */
+.toast[data-autohide] .toast__inner {
+  @apply relative;
+
+  &::after {
+    content: '';
+    @apply absolute inset-x-0 bottom-0 h-0.5 bg-current origin-left pointer-events-none;
+    transform: scaleX(calc(1 - var(--toast-progress)));
+  }
+}
+
+/* 32px hit area: WCAG 2.5.8 needs at least 24px, and the icon alone is 13px */
+.toast__dismiss {
+  @apply grid place-items-center size-8 shrink-0 -my-1 -mr-2;
+
+  svg {
+    transition: rotate 0.2s ease-in-out;
+  }
+
+  &:hover svg {
+    rotate: 90deg;
+  }
+}

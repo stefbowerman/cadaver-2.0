@@ -2,6 +2,7 @@ import type { Core as TaxiCore } from '@unseenco/taxi'
 import type BreakpointsController from '@/core/breakpointsController'
 import type { BreakpointChangeEvent } from '@/core/breakpointsController'
 import type LazyImageController from '@/core/lazyImageController'
+import type { ToastDetail } from '@/components/toaster'
 import type { CartAPIEvent } from '@/core/cartAPI'
 import type {
   ThemeEditorBlockSelectEvent,
@@ -47,6 +48,9 @@ export interface AppEventMap {
   'transition:leave': CustomEvent<null>
   /** Page leave animation completed */
   'transition:afterLeave': CustomEvent<null>
+
+  /** Show a dismissible notification (`@/components/toaster`) */
+  'toast:show': CustomEvent<ToastDetail>
 }
 
 declare global {
