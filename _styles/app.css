@@ -22,6 +22,7 @@
   --z-ajax-cart: 200;
   --z-drawer: 200;
   --z-modal: 300;
+  --z-toast: 400;
   --z-skip: 10000;
 
   --aspect-product: 0.8;
@@ -248,3 +249,4 @@ img.lazy-image {
 @import './components/_product-card.css';
 @import './components/_accordion.css';
 @import './components/_quantity-adjuster.css';
+@import './components/_toast.css';
