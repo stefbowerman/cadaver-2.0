@@ -11,13 +11,14 @@ import BreakpointsController from '@/core/breakpointsController'
 import LazyImageController from '@/core/lazyImageController'
 
 import {
+  applyRootClasses,
   isThemeEditor,
-  prefersPointer,
   targetBlankExternalLinks
 } from '@/core/utils'
 import { dispatch } from '@/core/utils/event'
 
 import A11yStatus from '@/components/a11y/a11yStatus'
+import Toaster from '@/components/toaster'
 
 // Renderers
 import BaseRenderer from '@/renderers/base'
@@ -31,6 +32,7 @@ import HeaderSection from '@/sections/header'
 import FooterSection from '@/sections/footer'
 import MobileMenuSection from '@/sections/mobileMenu'
 import AJAXCartSection from '@/sections/ajaxCart'
+import QuickSearchSection from '@/sections/quickSearch'
 
 // window.app is always set by the inline script in snippets/head-scripts.liquid before this bundle runs
 window.app.taxi = null;
@@ -49,9 +51,13 @@ function init() {
   sectionManager.register(FooterSection)
   sectionManager.register(MobileMenuSection)
   sectionManager.register(AJAXCartSection)
+  sectionManager.register(QuickSearchSection)
 
   // Create a global A11yStatus to announce view changes
   const a11yStatus = A11yStatus.generate(document.body)
+
+  // Create a global Toaster for dismissible notifications (trigger with dispatch('toast:show', ...))
+  Toaster.generate(document.body)
 
   // START Taxi
   if (isThemeEditor()) {
@@ -76,7 +82,7 @@ function init() {
 
   // This event is sent before the `onLeave()` method of a transition is run to hide a `data-router-view`
   taxi.on('NAVIGATE_OUT', (e: TaxiNavigateOutProps) => {
-    dispatch('taxi.navigateOut', e)
+    dispatch('taxi:navigateOut', e)
   })
     
   // This event is sent everytime a `data-taxi-view` is added to the DOM
@@ -98,7 +104,7 @@ function init() {
       }
     })
 
-    dispatch('taxi.navigateIn', e)
+    dispatch('taxi:navigateIn', e)
   })
 
   // This event is sent everytime the `done()` method is called in the `onEnter()` method of a transition
@@ -115,7 +121,7 @@ function init() {
     viewContainer?.focus({ preventScroll: true })
     a11yStatus.text = document.title
 
-    dispatch('taxi.navigateEnd', e)
+    dispatch('taxi:navigateEnd', e)
   })
 
   window.app.taxi = taxi
@@ -128,17 +134,7 @@ function init() {
     window.history.scrollRestoration = 'manual'
   }
 
-  // Use these root classes as styling hooks for different application states
-  if (!prefersPointer()) {
-    document.documentElement.classList.add('no-hover')
-  }
-
-  if (isThemeEditor()) {
-    document.documentElement.classList.add('is-theme-editor')
-  }
-  
-  // @NOTE: This class was only used for the body reveal animation which has been disabled.  See app.css.
-  document.body.classList.add('is-loaded')  
+  applyRootClasses()
 }
 
 document.addEventListener('DOMContentLoaded', init)

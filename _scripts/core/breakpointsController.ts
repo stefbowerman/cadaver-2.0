@@ -20,10 +20,6 @@ export type BreakpointChangeEvent = CustomEvent<{
 }>
 
 export default class BreakpointsController {
-  static EVENTS = {
-    CHANGE: 'change.breakpointsController'
-  } as const
-
   currentKey: string
   mediaQueries: MediaQueryList[]
 
@@ -81,7 +77,7 @@ export default class BreakpointsController {
     const fromBreakpoint = BREAKPOINTS_MAP.get(oldKey)!
     const direction = breakpoint > fromBreakpoint ? 1 : -1
 
-    dispatch(BreakpointsController.EVENTS.CHANGE, {
+    dispatch('breakpoint:change', {
       breakpoint,
       fromBreakpoint,
       direction

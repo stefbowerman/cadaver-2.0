@@ -3,9 +3,10 @@
 
   {% capture form_controls %}
     <div class="form-group">
-      <label>Text input</label>
+      <label for="sg-text">Text input</label>
       <div class="form-control">
         <input
+          id="sg-text"
           type="text"
           placeholder="First name.."
           aria-describedby="demo-input-helper"
@@ -18,9 +19,10 @@
     </div>
 
     <div class="form-group">
-      <label>Disabled text input</label>
+      <label for="sg-text-disabled">Disabled text input</label>
       <div class="form-control">
         <input
+          id="sg-text-disabled"
           type="text"
           placeholder="First name.."
           aria-disabled="true"
@@ -30,9 +32,10 @@
     </div>    
 
     <div class="form-group">
-      <label>Text input with error</label>
+      <label for="sg-text-error">Text input with error</label>
       <div class="form-control">
         <input
+          id="sg-text-error"
           type="text"
           placeholder="First name.."
           aria-invalid="true"
@@ -45,7 +48,7 @@
     </div>     
 
     <div class="form-group">
-      <label>With leading icon</label>
+      <label for="sg-search">With leading icon</label>
 
       <div class="form-control">
         <span class="form-control__affix">
@@ -54,6 +57,7 @@
         </span>
 
         <input
+          id="sg-search"
           type="search"
           placeholder="Search our store..."
         />
@@ -62,11 +66,12 @@
 
     <div class="form-group">
       <div class="flex justify-between">
-        <label>Password with label link</label>
+        <label for="sg-password">Password with label link</label>
         <span class="underline">Forgot password?</span>
       </div>
       <div class="form-control">
         <input
+          id="sg-password"
           type="password"
           placeholder="Enter password"
           value=""
@@ -75,9 +80,9 @@
     </div>     
 
     <div class="form-group">
-      <label>Select</label>
+      <label for="sg-select">Select</label>
       <div class="form-control">
-        <select>
+        <select id="sg-select">
           <option>Apple</option>
           <option>Orange</option>
           <option>Banana</option>
@@ -90,12 +95,41 @@
     </div>
     
     <div class="form-group">
-      <label>Textarea</label>
+      <label for="sg-textarea">Textarea</label>
       <div class="form-control">
-        <textarea rows="6">If you would like to contact the The GitHub Shop with questions, comments, or suggestions, simply complete and submit the form. If you need help with a specific order, please include the order number in your message.
-        </textarea>        
+        <textarea id="sg-textarea" rows="6">If you would like to contact the The GitHub Shop with questions, comments, or suggestions, simply complete and submit the form. If you need help with a specific order, please include the order number in your message.</textarea>        
       </div>
-    </div>    
+    </div>
+
+    <div class="form-group" role="group" aria-labelledby="sg-check-group">
+      <label id="sg-check-group">Checkbox + radio</label>
+
+      <div class="form-check">
+        <input type="checkbox" id="sg-check" class="form-check-input">
+        <label class="form-check-label" for="sg-check">Checkbox</label>
+      </div>
+      <div class="form-check">
+        <input type="checkbox" id="sg-check-checked" class="form-check-input" checked>
+        <label class="form-check-label" for="sg-check-checked">Checkbox checked</label>
+      </div>
+      <div class="form-check">
+        <input type="checkbox" id="sg-check-disabled" class="form-check-input" disabled>
+        <label class="form-check-label" for="sg-check-disabled">Checkbox disabled</label>
+      </div>
+
+      <div class="form-check">
+        <input type="radio" id="sg-radio" name="sg-radio" class="form-check-input">
+        <label class="form-check-label" for="sg-radio">Radio</label>
+      </div>
+      <div class="form-check">
+        <input type="radio" id="sg-radio-checked" name="sg-radio" class="form-check-input" checked>
+        <label class="form-check-label" for="sg-radio-checked">Radio checked</label>
+      </div>
+      <div class="form-check">
+        <input type="radio" id="sg-radio-disabled" name="sg-radio-disabled" class="form-check-input" disabled>
+        <label class="form-check-label" for="sg-radio-disabled">Radio disabled</label>
+      </div>
+    </div>
   {% endcapture %}
 
   <div class="sg-island">

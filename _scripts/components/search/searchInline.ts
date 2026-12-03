@@ -8,7 +8,7 @@ const selectors = {
 interface SearchInlineOptions {
   onSubmit?: (e: SubmitEvent, url: string) => void | boolean
   onKeyup?: (e: KeyboardEvent) => void
-  onInput?: (e: InputEvent) => void
+  onInput?: (e: Event) => void
 }
 
 export default class SearchInline extends BaseComponent {
@@ -91,13 +91,14 @@ export default class SearchInline extends BaseComponent {
     this.settings.onKeyup?.(e)
   }
 
-  onInput(e: InputEvent) {
+  onInput(e: Event) {
     this.#checkClearButton()
     this.settings.onInput?.(e)
   }
 
   onClearButtonClick() {
     this.reset()
+    this.input.dispatchEvent(new Event('input'))
     this.input.focus()
   }
 }

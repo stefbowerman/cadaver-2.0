@@ -300,3 +300,17 @@ export const debounce = <T extends (...args: any[]) => void>(func: T, wait = 200
   };
   return executedFunction;
 };
+
+export const applyRootClasses = (): void => {
+  // Use these root classes as styling hooks for different application states
+  if (!prefersPointer()) {
+    document.documentElement.classList.add('no-hover')
+  }
+
+  if (isThemeEditor()) {
+    document.documentElement.classList.add('is-theme-editor')
+  }
+  
+  // @NOTE: This class was only used for the body reveal animation which has been disabled.  See app.css.
+  document.body.classList.add('is-loaded')
+}

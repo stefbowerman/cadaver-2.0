@@ -50,6 +50,7 @@
           
           <button
             class="header-nav__item"
+            type="button"
             data-ajax-cart-toggle
             aria-controls="ajax-cart"
           >
@@ -60,14 +61,15 @@
               Cart <span class="header-cart-count" data-count>{{ cart.item_count }}</span><span class="sr-only" data-count-label> {{ cart.item_count | pluralize: cart_item_label, cart_items_label }}</span>
             </span>
           </button>
-        
-          <a
-            href="{{ routes.search_url }}"
+
+          <button
             class="header-nav__item"
+            type="button"
+            aria-controls="quick-search"
           >
             {{- 'icon-search.svg' | inline_asset_content | replace: '<svg ', '<svg aria-hidden="true" focusable="false" '-}}
             <span class="sr-only">{{ 'general.search.search' | t }}</span>
-          </a>
+          </button>
         </div>  
       </div>
     </div>

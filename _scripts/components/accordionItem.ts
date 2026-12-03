@@ -40,8 +40,10 @@ export default class AccordionItem extends BaseComponent {
     this.header.id = `${id}-header`
     this.body.id = `${id}-body`
 
-    this.body.setAttribute('aria-labelledby', this.header.id)
-    this.body.hidden = true // Default Closed
+    // @NOTE: To expose panels as landmarks (ARIA accordion pattern), add `role="region"` + `aria-labelledby` (header id) to the body.
+    // Only do this for accordions with ~6 or fewer panels (more clutters landmark navigation), and never for anchor headers.
+
+    this.body.hidden = 'until-found' // Default Closed, still findable with Ctrl+F
 
     if (!this.#isAnchor) {
       this.header.setAttribute('aria-controls', this.body.id)
@@ -49,12 +51,11 @@ export default class AccordionItem extends BaseComponent {
     }
 
     this.header.addEventListener('click', this.onHeaderClick.bind(this))
+    this.body.addEventListener('beforematch', this.onBodyBeforeMatch.bind(this))
   }
 
-  destroy() {
+  onDestroy() {
     gsap.killTweensOf(this.body)
-
-    super.destroy()
   }
 
   get isAnchor() {
@@ -72,14 +73,11 @@ export default class AccordionItem extends BaseComponent {
   open() {
     if (this.isOpen) return
     
+    this.isOpen = true
+
     slideDown(this.body, {
       onStart: () => {
-        this.isOpen = true
         this.body.hidden = false
-      },
-      onInterrupt: () => {
-        this.isOpen = false
-        this.body.hidden = true
       }
     })
 
@@ -89,15 +87,12 @@ export default class AccordionItem extends BaseComponent {
   close() {
     if (!this.isOpen) return
     
+    this.isOpen = false
+
     slideUp(this.body, {
-      onStart: () => {
-        this.isOpen = false
-      },
-      onInterrupt: () => {
-        this.isOpen = true
-      },
       onComplete: () => {
-        this.body.hidden = true
+        this.body.hidden = 'until-found'
+        this.body.style.display = '' // slideUp leaves display:none, which stops Ctrl+F from searching the panel
       }
     })
 
@@ -119,6 +114,13 @@ export default class AccordionItem extends BaseComponent {
     e.preventDefault()
 
     this.toggle()
+  }
+
+  // Fires before the browser removes `hidden`. Remove it now so slideDown skips the animation
+  // and the panel opens instantly, letting the browser scroll to the match.
+  onBodyBeforeMatch() {
+    this.body.hidden = false
+    this.open()
   }
 
   // Theme editor events

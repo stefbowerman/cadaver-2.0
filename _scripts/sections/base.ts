@@ -78,9 +78,9 @@ export default class BaseSection {
     this.onNavigateEnd = this.onNavigateEnd.bind(this)
     this.onIntersection = this.onIntersection.bind(this)
 
-    window.addEventListener('taxi.navigateOut', this.onNavigateOut)
-    window.addEventListener('taxi.navigateIn', this.onNavigateIn)
-    window.addEventListener('taxi.navigateEnd', this.onNavigateEnd)
+    window.addEventListener('taxi:navigateOut', this.onNavigateOut)
+    window.addEventListener('taxi:navigateIn', this.onNavigateIn)
+    window.addEventListener('taxi:navigateEnd', this.onNavigateEnd)
 
     // This need to go here so that the clean section html is cached before any component initialization
     if (this.#settings.cacheOnLoad) {
@@ -187,9 +187,9 @@ export default class BaseSection {
   onUnload(e?: ThemeEditorSectionUnloadEvent) {
     this.#isUnloaded = true
 
-    window.removeEventListener('taxi.navigateOut', this.onNavigateOut)
-    window.removeEventListener('taxi.navigateIn', this.onNavigateIn)
-    window.removeEventListener('taxi.navigateEnd', this.onNavigateEnd)
+    window.removeEventListener('taxi:navigateOut', this.onNavigateOut)
+    window.removeEventListener('taxi:navigateIn', this.onNavigateIn)
+    window.removeEventListener('taxi:navigateEnd', this.onNavigateEnd)
 
     this.killIntersectionObserver()
 

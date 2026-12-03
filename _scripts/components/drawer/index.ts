@@ -96,16 +96,17 @@ export default class Drawer extends BaseComponent {
     }
   }
 
-  destroy() {
+  onDestroy() {
     this.focusTrap.destroy()
 
     document.body.classList.remove(classes.bodyIsOpen)
     document.body.removeEventListener('click', this.onBodyClick)
     document.removeEventListener('keydown', this.onKeydown)
 
-    this.ariaControlElements.forEach(el => el.removeAttribute('aria-haspopup'))
-
-    super.destroy()
+    this.ariaControlElements.forEach(el => {
+      el.removeAttribute('aria-haspopup')
+      setAriaState(el, 'aria-expanded', false)
+    })
   }
 
   get isOpen() {

@@ -1,5 +1,5 @@
-import BreakpointsController, { type BreakpointChangeEvent } from '@/core/breakpointsController'
-import CartAPI, { type CartAPIEvent } from '@/core/cartAPI'
+import type { BreakpointChangeEvent } from '@/core/breakpointsController'
+import type { CartAPIEvent } from '@/core/cartAPI'
 import { isObject, isThemeEditor } from '@/core/utils'
 import { ThemeEditorBlockDeselectEvent, ThemeEditorBlockSelectEvent } from '@/types/shopify';
 
@@ -76,7 +76,7 @@ export default class BaseComponent {
     }    
 
     if (this.#settings.watchBreakpoint) {
-      window.addEventListener(BreakpointsController.EVENTS.CHANGE, this.onBreakpointChange)
+      window.addEventListener('breakpoint:change', this.onBreakpointChange)
     }
 
     if (this.#settings.watchScroll) {
@@ -84,7 +84,7 @@ export default class BaseComponent {
     }
 
     if (this.#settings.watchCartUpdate) {
-      window.addEventListener(CartAPI.EVENTS.UPDATE, this.onCartUpdate)
+      window.addEventListener('cart:update', this.onCartUpdate)
     }
 
     if (isThemeEditor()) {
@@ -94,6 +94,8 @@ export default class BaseComponent {
   }
 
   destroy() {
+    this.onDestroy() // subclass cleanup runs first
+
     if (this.#resizeObserver) {
       this.#resizeObserver.disconnect()
       this.#resizeObserver = null
@@ -104,7 +106,7 @@ export default class BaseComponent {
     }
 
     if (this.#settings.watchBreakpoint) {
-      window.removeEventListener(BreakpointsController.EVENTS.CHANGE, this.onBreakpointChange)
+      window.removeEventListener('breakpoint:change', this.onBreakpointChange)
     }
 
     if (this.#settings.watchScroll) {
@@ -112,7 +114,7 @@ export default class BaseComponent {
     }
 
     if (this.#settings.watchCartUpdate) {
-      window.removeEventListener(CartAPI.EVENTS.UPDATE, this.onCartUpdate)
+      window.removeEventListener('cart:update', this.onCartUpdate)
     }
 
     if (isThemeEditor()) {
@@ -213,6 +215,15 @@ export default class BaseComponent {
 
     console.warn(`[${this.type}] Invalid DOM: Must be an Element matching the component selector`)
     return false
+  }
+
+  /**
+   * Called at the start of destroy(). Override for cleanup the base can't handle
+   * (observers, GSAP timelines, third-party instances, listeners outside this.el).
+   * No super call needed when extending BaseComponent directly.
+   */
+  onDestroy() {
+    // override in subclass
   }
 
   onResize(entries: ResizeObserverEntry[]) {

@@ -9,14 +9,21 @@ Cadaver is a custom Shopify Online Store 2.0 theme boilerplate. It uses TypeScri
 ## Commands
 
 ```bash
-npm run dev      # Vite watch build in development mode (sourcemaps, no minification)
-npm run build    # Production build (terser minification, drops console.log)
+npm run dev      # Runs both watch builds (app + password) in development mode (sourcemaps, no minification)
+npm run build    # Lint, type-check (tsc --noEmit), then production builds for both entries (terser minification, drops debugger; console.* is NOT stripped)
 
 # Run alongside Shopify CLI:
 shopify theme dev --store={store_id}
 ```
 
-Build output goes to `assets/` as `app.bundle.js` and `app.bundle.css` (IIFE format, single CSS file).
+There are two separate entries, each built by its own Vite run, because the IIFE lib format doesn't support multiple entries. `vite.config.js` reads the `ENTRY` env var (default `app`) and builds `_scripts/${ENTRY}.ts` into `assets/${ENTRY}.bundle.js` (and `${ENTRY}.bundle.css` if the entry imports CSS):
+
+- `app.ts` → `app.bundle.js` + `app.bundle.css`, used by `layout/theme.liquid`
+- `password.ts` → `password.bundle.js` only, used by `layout/password.liquid`. It doesn't import CSS, so the password page uses `app.bundle.css`. It has no Taxi: it registers its sections directly with a `SectionManager`
+
+To build a single entry: `ENTRY=password vite build`. Each layout picks its bundle via `{% render 'head-scripts', bundle: 'password' %}` (default `'app'`); `shopify_common.js` only loads for the `app` bundle.
+
+`_styles/app.css` excludes `assets/*.bundle.*` from Tailwind's source scan. Keep that exclusion: without it, the two watchers rebuild each other in an infinite loop.
 
 ## TypeScript Path Alias
 
@@ -27,13 +34,13 @@ Build output goes to `assets/` as `app.bundle.js` and `app.bundle.css` (IIFE for
 ### Initialization Flow (`_scripts/app.ts`)
 
 1. `BreakpointsController` is instantiated and attached to `window.app.breakpointsController`
-2. A `SectionManager` is created and global sections are registered (header, footer, mobile menu, AJAX cart)
+2. A `SectionManager` is created and global sections are registered (header, footer, mobile menu, AJAX cart, quick search)
 3. Taxi.js is started with `BaseRenderer` as the default renderer
 4. `window.app.taxi` is set on the Taxi instance for global access
 
 ### Two-tier Section System
 
-**Global sections** (registered in `app.ts`) persist across page navigations — header, footer, mobile menu, AJAX cart.
+**Global sections** (registered in `app.ts`) persist across page navigations — header, footer, mobile menu, AJAX cart, quick search.
 
 **Page sections** (registered in `BaseRenderer.onEnter()`) are torn down on navigation and re-initialized for each new page — product, collection, article, blog, etc.
 
@@ -52,7 +59,7 @@ All sections extend `BaseSection`. Key points:
 - Requires `static TYPE: string` matching the `data-section-type` attribute in the Liquid template
 - The Liquid element needs both `data-section-id="{{ section.id }}"` and `data-section-type="<TYPE>"`
 - `this.container` is the section element; `this.id` and `this.type` are set automatically
-- Listens to `taxi.navigateOut`, `taxi.navigateIn`, `taxi.navigateEnd` window events — override these methods for navigation-aware behavior
+- Listens to `taxi:navigateOut`, `taxi:navigateIn`, `taxi:navigateEnd` window events — override these methods for navigation-aware behavior
 - `onRendererLeaveStart(transitionDuration)` — override to hook into the page leave animation
 - `onUnload()` — called on destroy; calls `doComponentCleanup(this)` which recursively destroys all `BaseComponent` instances stored as properties or in arrays
 - `GraphicCoverVideo` components are also initialized automatically from `BaseSection`
@@ -72,8 +79,9 @@ All components extend `BaseComponent`. Key points:
 - The DOM element must have `data-component="<TYPE>"` attribute
 - Constructor receives `(el: HTMLElement, options: BaseComponentSettings)`
 - `doComponentCleanup(instance)` — exported helper that calls `destroy()` on all `BaseComponent` instances stored as properties or array properties of a given instance; called automatically by `BaseSection.onUnload()`
+- Store component instances a section/component creates as **public** class properties (not `#private`) — `doComponentCleanup` uses `Object.values()`, which can't see `#` fields, so a privately stored component is never destroyed. Only make one private when it must be skipped on purpose, e.g. `#activeItems` in `_scripts/components/accordion.ts`, a subset of the public `items` array that would otherwise be destroyed twice
 
-**Destroy method:** Only define `destroy()` in a subclass when the component has properties that aren't automatically cleaned up by `BaseComponent.destroy()`. Examples of things that require manual cleanup: event listeners attached to elements outside the component's `el` property, intersection/resize observers, GSAP timelines, timeouts, or any other resources that could cause memory leaks or delayed effects. If you do define `destroy()`, you **must always call `super.destroy()` at the bottom of the method**. Note that `destroy()` is called right before the component element is removed from the DOM, so event listeners attached to that element or its children are automatically garbage collected and do not need to be explicitly removed. See `_scripts/components/ajaxCart.ts` for a good example.
+**Destroy hook:** Never override `destroy()` itself. For custom teardown, override `onDestroy()`; `BaseComponent.destroy()` calls it first, then always runs the base cleanup. Only define `onDestroy()` when the component has properties that aren't automatically cleaned up by `BaseComponent.destroy()`. Examples of things that require manual cleanup: event listeners attached to elements outside the component's `el` property, intersection/resize observers, GSAP timelines, timeouts, or any other resources that could cause memory leaks or delayed effects. No super call is needed when extending `BaseComponent` directly; when extending another component (e.g. `MobileMenuDrawer extends Drawer`), call `super.onDestroy()` at the bottom so the parent's cleanup runs. Note that `destroy()` is called right before the component element is removed from the DOM, so event listeners attached to that element or its children are automatically garbage collected and do not need to be explicitly removed. See `_scripts/components/ajaxCart.ts` for a good example.
 
 **Component constructor settings (avoid reimplementing these manually):**
 ```ts
@@ -81,7 +89,7 @@ All components extend `BaseComponent`. Key points:
   watchResize?: boolean;        // ResizeObserver on this.el → onResize(entries)
   watchBreakpoint?: boolean;    // listens to BreakpointsController event → onBreakpointChange(e)
   watchScroll?: boolean;        // window scroll → onScroll()
-  watchCartUpdate?: boolean;    // CartAPI.EVENTS.UPDATE → onCartUpdate(e)
+  watchCartUpdate?: boolean;    // 'cart:update' → onCartUpdate(e)
   watchIntersection?: boolean;  // IntersectionObserver on this.el → onIntersection(entries)
   intersectionOptions?: IntersectionObserverInit;
 }
@@ -127,6 +135,8 @@ const classes = {
 
 **CSS state management:** Prefer HTML attributes (especially ARIA attributes) as CSS hooks over creating new state classes. Use selectors like `[aria-hidden="false"]`, `:not([aria-expanded="true"])`, `:has([aria-current="page"])` instead of `.is-open`, `.is-active`, etc. This keeps state management centralized in the DOM and reduces duplication between JavaScript and CSS. Only create new classes for non-state styling purposes.
 
+**Reduced motion:** `app.css` forces `animation-duration`/`transition-duration` to `0.01ms !important` inside `@layer base`. Layered `!important` beats unlayered `!important`, so any override (e.g. a CSS animation used as a timer, like `toast-timer` in `_toast.css`) must also live in `@layer base`.
+
 **ARIA attributes:** When adding code that sets aria- attributes, always review and use the pre-existing helper functions in `@/core/utils/a11y.ts` — `setAriaFlag()`, `setAriaState()`, `setAriaCurrent()`, and `setLinkAriaCurrent()`. These handle the correct behavior for different aria attribute types (flags vs. states vs. `aria-current`). Do not set aria attributes directly; use these functions instead.
 
 ### `_scripts` Directory Structure
@@ -147,9 +157,12 @@ const classes = {
 - `@/core/utils/event` — `dispatch(eventName, detail)` for firing window `CustomEvent`s
 - `@/core/utils/a11y` — `setAriaFlag` (removes attr when false — for flags like `aria-hidden`), `setAriaState` (always writes `'true'`/`'false'` — for states like `aria-expanded`), `setAriaCurrent`, `prefersReducedMotion`
 - `@/core/utils/dom`, `string`, `currency`, `image` — domain-specific helpers
-- `@/core/breakpointsController` — fires `change.breakpointsController` events on breakpoint change; breakpoints match Tailwind defaults (xs/sm/md/lg/xl/xxl)
-- `@/core/cartAPI` — Shopify AJAX cart API; fires `cartAPI.update`, `cartAPI.add`, `cartAPI.change`, `cartAPI.remove` window events
+- `@/core/breakpointsController` — fires `breakpoint:change` events on breakpoint change; breakpoints match Tailwind defaults (xs/sm/md/lg/xl/xxl)
+- `@/core/cartAPI` — Shopify AJAX cart API; fires `cart:update`, `cart:add`, `cart:change`, `cart:remove` window events
+- `@/core/sectionRenderService` — fetches Section Rendering API DOM with caching and in-flight dedupe. `getSectionDom(sectionId, url)` for the current page; `getSectionDomByUrl(fullUrl, abortKey)` for any other URL (e.g. predictive search). A new call with the same `abortKey` cancels the previous fetch
 - `@/core/sectionManager` — manages section instances and theme editor event routing
+- **App events** — every app-wide window event is declared in `AppEventMap` (`_scripts/types/window.d.ts`). Add new events there first, then `dispatch('namespace:event', detail)` from `@/core/utils/event` (pass `null` for events with no payload). Listen with plain `window.addEventListener('namespace:event', …)` — names and payloads are type-checked. Don't create `EVENTS` constant objects.
+- **Toasts** — `dispatch('toast:show', { message, type })` (`type`: `'info'` | `'success'` | `'error'`, default `'info'`) shows a dismissible notification via the global `Toaster` (`_scripts/components/toaster.ts`, created in `app.ts`). Use it for user-facing failures instead of building one-off error UI. Errors persist until dismissed; other types auto-hide (`--toast-autohide-duration`), so never put essential info or actions in a non-error toast. No-op on the password page (no Toaster in that bundle).
 - `@/core/lazyImageController` — IntersectionObserver-based lazy loading for `.lazy-image` elements
 - `@/core/gsap` — GSAP configured with custom easings (`slideEnter`, `slideLeave`) and utilities (`slideDown`, `slideUp`, `fadeIn`, `fadeOut`, `slideToggle`, `fadeToggle`); import gsap from here, not directly from the `gsap` package
 
@@ -167,12 +180,14 @@ Typed in `_scripts/types/window.d.ts`:
 ### Page Transition Events
 
 `PageTransition` fires window events that sections can listen to:
-- `enter.transition` / `afterEnter.transition`
-- `leave.transition` / `afterLeave.transition`
+- `transition:enter` / `transition:afterEnter`
+- `transition:leave` / `transition:afterLeave`
 
 ### Liquid Snippets
 
 **`snippets/drawer.liquid`** — renders a drawer element. Accepts an `origin` parameter (`'left'` or `'right'`, defaults to `'left'`) which controls slide-in direction via the `drawer--left` / `drawer--right` CSS modifier class.
+
+**`snippets/modal.liquid`** — renders a centered modal for `_scripts/components/modal/index.ts`. Same params as `drawer.liquid` minus `origin`. Outside clicks land on the `.modal` scroll layer itself; its `::before` is the background (reuses the `--backdrop-*` vars, not the Backdrop component).
 
 ### Theme Editor Integration
 

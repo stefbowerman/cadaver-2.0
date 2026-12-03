@@ -1,0 +1,57 @@
+<a
+  {% if block.settings.url == blank %}
+    role="link"
+    aria-disabled="true"
+  {% else %}
+    href="{{ block.settings.url }}"
+  {% endif %}  
+  class="btn {{ block.settings.button_type }}"
+  {{ block.shopify_attributes }}
+>
+  {{ block.settings.label | escape }}
+</a>
+
+{% schema %}
+{
+  "name": "Button",
+  "tag": null,
+  "settings": [
+    {
+      "type": "text",
+      "id": "label",
+      "label": "Label",
+      "default": "Shop All"
+    },
+    {
+      "type": "url",
+      "id": "url",
+      "label": "URL"
+    },
+    {
+      "type": "select",
+      "id": "button_type",
+      "label": "Button Type",
+      "options": [
+        {
+          "value": "",
+          "label": "Primary"
+        },
+        {
+          "value": "btn-secondary",
+          "label": "Secondary"
+        }
+      ],
+      "default": ""
+    },    
+  ],
+  "presets": [
+    {
+      "name": "Button",
+      "category": "Basic",
+      "settings": {
+        "url": "shopify://collections/all"
+      }
+    }
+  ]  
+}
+{% endschema %}

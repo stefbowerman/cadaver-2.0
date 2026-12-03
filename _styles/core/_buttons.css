@@ -7,35 +7,60 @@ button:is([disabled], [aria-disabled="true"]) {
 }
 
 .btn-group {
-  @apply flex flex-wrap gap-x-12 gap-y-5;
+  @apply flex flex-wrap gap-x-4 gap-y-5;
 }
 
 .btn {
+  /* Variants override these vars, never the rules below */
+  --btn-bg: var(--color-foreground);
+  --btn-fg: var(--color-background);
+  --btn-border: var(--btn-bg);
+  --btn-bg-hover: color-mix(in srgb, var(--btn-bg) 60%, var(--btn-fg));
+  --btn-fg-hover: var(--btn-fg);
+  --btn-border-hover: var(--btn-bg-hover);
+
   @apply inline-flex items-center justify-center text-center; /* Layout */
   @apply py-3 px-5 rounded-sm border; /* Design */
-  @apply bg-[#444] text-white border-[#222]; /* Colors */
   @apply uppercase text-sm leading-none font-bold; /* Text */
 
-  transition-property: background-color, border-color, color;
+  background-color: var(--btn-bg);
+  color: var(--btn-fg);
+  border-color: var(--btn-border);
+
+  transition-property: background-color, border-color, color, opacity;
   transition-duration: 250ms;
   transition-timing-function: ease;
 
+  /* disabled = opacity, active = hover. Add --btn-*-active / --btn-*-disabled if a design needs distinct shades */
   &:is([disabled], [aria-disabled="true"]) {
-    @apply bg-[#222] border-[#111] text-[#DDD];
+    @apply opacity-50;
   }
 
   &:not([disabled], [aria-disabled="true"]) {
-    @apply hover:bg-[#222] hover:border-black;
-    @apply active:bg-black active:border-black;
+    @media (hover: hover) {
+      &:hover {
+        background-color: var(--btn-bg-hover);
+        color: var(--btn-fg-hover);
+        border-color: var(--btn-border-hover);
+      }
+    }
+
+    &:active {
+      background-color: var(--btn-bg-hover);
+      color: var(--btn-fg-hover);
+      border-color: var(--btn-border-hover);
+    }
   }
 }
 
-/* Alternative styles go here... */
-/*
-  .btn-primary {
-
-  }
-*/
+/* Variants: override the --btn-* vars only */
+.btn-secondary {
+  --btn-bg: green;
+  --btn-fg: Cornsilk;
+  --btn-border: Cornsilk;
+  --btn-bg-hover: MediumSeaGreen;
+  --btn-fg-hover: Cornsilk;
+}
 
 .btn-block {
   @apply w-full flex-1;

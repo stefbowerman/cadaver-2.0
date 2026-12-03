@@ -1,3 +1,15 @@
+{% doc %}
+  Head Scripts
+  ====================================
+  
+  @param {string} [bundle] - The name of the bundle to load - default is 'app'
+
+  @example
+  {% render 'head-scripts', bundle: 'password' %}
+{% enddoc %}
+
+{% assign bundle = bundle | default: 'app' %}
+
 <script>
   document.documentElement.className = document.documentElement.className.replace('no-js', 'js');
   
@@ -15,7 +27,9 @@
       productPrice: {{ 'products.product.price.price' | t | json }},
       productSalePrice: {{ 'products.product.price.sale_price' | t | json }},
       resultsUpdated: {{ 'accessibility.results_updated' | t | json }},
-      resultsError: {{ 'accessibility.results_error' | t | json }}
+      resultsError: {{ 'accessibility.results_error' | t | json }},
+      pauseVideo: {{ 'accessibility.pause_video' | t | json }},
+      playVideo: {{ 'accessibility.play_video' | t | json }}
     },
     routes: {
       root_url: {{ routes.root_url | json }},
@@ -57,5 +71,8 @@
   };
 </script>
 
+{% if bundle == 'app' %}
 <script src="{{ 'shopify_common.js' | shopify_asset_url }}" defer="defer"></script> {% comment %} Needed for accounts {% endcomment %}
-<script src="{{ 'app.bundle.js' | asset_url }}" defer="defer"></script>
+{% endif %}
+
+<script src="{{ bundle | append: '.bundle.js' | asset_url }}" defer="defer"></script>

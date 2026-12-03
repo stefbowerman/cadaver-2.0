@@ -2,31 +2,28 @@ label {
   @apply inline-block;
 }
 
-/* Hide the cancel button on search inputs */
-input[type="search"]::-webkit-search-cancel-button {
-  -webkit-appearance: none;
-  appearance: none;
-  display: none;
-}
-
+/* Hide the native search clear button and decorations */
 input[type="search"] {
+  &::-webkit-search-cancel-button,
   &::-webkit-search-decoration,
   &::-webkit-search-results-button,
   &::-webkit-search-results-decoration {
+    -webkit-appearance: none;
+    appearance: none;
     display: none;
   }
 }
 
 /* Hide the up / down buttons on number inputs */
-input[type="number"]::-webkit-outer-spin-button,
-input[type="number"]::-webkit-inner-spin-button {
-  -webkit-appearance: none;
-  margin: 0;
-}
-
 input[type="number"] {
   -moz-appearance: textfield;
   appearance: textfield;
+
+  &::-webkit-outer-spin-button,
+  &::-webkit-inner-spin-button {
+    -webkit-appearance: none;
+    margin: 0;
+  }
 }
 
 /* Fix font size on form elements in iOS */
@@ -44,7 +41,7 @@ input[type="number"] {
   }
 
   label {
-    @apply font-medium text-black mb-1 text-sm;
+    @apply font-medium mb-1 text-sm;
   }
 
   .form-group__helper,
@@ -64,41 +61,24 @@ input[type="number"] {
 /* This wraps the input, icon, etc. */
 /* Markup / styling is heavily inspired by -> https://primer.style/components/text-input/react/alpha */
 .form-control {
-  @apply relative w-full flex items-stretch gap-x-2 appearance-none overflow-hidden;
-  @apply border border-black rounded;
-  @apply text-black;
+  @apply relative w-full flex items-stretch gap-x-2 overflow-hidden;
+  @apply border border-foreground rounded;
 
   transition-property: background-color, border-color, color;
   transition-duration: 250ms;
   transition-timing-function: ease;
 
-  /* Add hover states */
-  @apply hover:border-black active:border-black focus:border-black;
-
   /* When disabled... */
   &:has([aria-disabled="true"]),
   &:has([disabled]) {
     @apply cursor-not-allowed;
-    @apply bg-[#DDD];
-
-    /* Kill hover states - override with the default styles */
-    /* @apply hover:border-accent-border active:bg-bground-secondary focus:bg-bground-secondary; */
+    @apply bg-foreground/10;
   }
 
-  &:focus-within {
-    @apply border-black;
+  /* Ring on the wrapper: overflow-hidden would clip the field's own ring. Matches *:focus-visible in app.css */
+  &:has(:is(input, select, textarea):focus-visible) {
+    @apply outline-(length:--default-border-width) outline-solid outline-offset-3 outline-foreground;
   }
-
-  &:has(input:focus-visible),
-  &:has(select:focus-visible),
-  &:has(textarea:focus-visible) {
-    @apply outline-none; /* Applies outline-width and offset */
-    @apply outline-blue;
-
-    input {
-      @apply outline-none;
-    }    
-  }  
 
   &:has([aria-invalid="true"]) {
     @apply border-red;
@@ -114,7 +94,6 @@ input[type="number"] {
       }
     }
 
-    /* Uncomment to add an icon to the right of the select */
     .form-control__affix:last-child {
       @apply absolute right-0 top-1/2 -translate-y-1/2 pointer-events-none;
     }
@@ -122,18 +101,23 @@ input[type="number"] {
 
   &:has(textarea) {
     .form-control__affix {
-      display: none !important;
+      display: none;
     }
   }
 
   input,
   select,
   textarea {
-    @apply w-full px-3 placeholder-grey;
+    /* @NOTE - Must be above 4.5:1 contrast ratio for WCAG 2.1 AA compliance */
+    @apply w-full px-3 placeholder-foreground/60;
 
     &[aria-disabled="true"],
     &[disabled] {
       @apply cursor-not-allowed;
+    }
+
+    &:focus-visible {
+      @apply outline-none; /* Wrapper draws the ring */
     }
   }
 
@@ -152,6 +136,10 @@ input[type="number"] {
 
   button {
     @apply h-full;
+
+    &:focus-visible {
+      @apply -outline-offset-2; /* Inset so .form-control's overflow-hidden doesn't clip it */
+    }
   }
 
   &:first-child {
@@ -178,24 +166,31 @@ input[type="number"] {
   & + & {
     margin-top: 0.5rem;
   }
+
+  &:has(:disabled) {
+    label {
+      @apply opacity-50;
+    }
+
+    input,
+    label {
+      @apply cursor-not-allowed;
+    }
+  }
 }
 
+/* Custom checkbox / radio: native control hidden, mark drawn with ::before */
 .form-check-input {
+  appearance: none;
+  display: inline-grid;
+  place-content: center; /* Centers the ::before mark */
   width: 20px;
   height: 20px;
   margin-top: 0.15em;
   vertical-align: top;
-  background-color: #fff;
-  background-repeat: no-repeat;
-  background-position: center;
-  background-size: contain;
-  border: 1px solid rgba(0,0,0,.25);
-  /* border: none; */
-  -webkit-appearance: none;
-  -moz-appearance: none;
-  appearance: none;
-  -webkit-print-color-adjust: exact;
-  print-color-adjust: exact;
+  border: var(--default-border-width) solid var(--color-foreground); /* WCAG 1.4.11 asks for at least 3:1 */
+  background-color: var(--color-background);
+  print-color-adjust: exact; /* Keep the mark when printing with backgrounds off */
 
   &[type="checkbox"] {
     border-radius: 5px;
@@ -203,14 +198,65 @@ input[type="number"] {
 
   &[type="radio"] {
     border-radius: 50%;
-    border: 1px solid black;
   }
 
-  &:checked {
-    &[type="checkbox"] {
-      background-image: url('data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" width="12.584" height="10.259" viewBox="0 0 12.584 10.259"><path id="Path_1501" data-name="Path 1501" d="M37.724,283.022l-5.808,5.808L29.587,286.5l-1.516,1.514,2.327,2.328,0,0,1.514,1.517,7.33-7.327Z" transform="translate(-27.364 -282.314)" fill="%23295024" stroke="rgba(0,0,0,0)" stroke-miterlimit="10" stroke-width="1"/></svg>');
-      background-size: 70% 70%;
-      background-position: center;
+  /* The mark - hidden until checked */
+  &::before {
+    content: '';
+    background-color: var(--color-foreground);
+    print-color-adjust: exact;
+    scale: 0;
+  }
+
+  /* Checkmark - SVG only supplies the shape, the color comes from background-color */
+  &[type="checkbox"]::before {
+    width: 14px;
+    height: 14px;
+    mask: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'><path d='M3 8.5l3.5 3.5L13 4.5' fill='none' stroke='black' stroke-width='2.5'/></svg>") center / contain no-repeat;
+  }
+
+  /* Indeterminate checkbox (set via JS) - a dash instead of the checkmark. Scoped to checkbox: radios match :indeterminate when no radio in the group is checked */
+  &[type="checkbox"]:indeterminate::before {
+    height: 2px;
+    width: 10px;
+    mask: none;
+    scale: 1;
+  }
+
+  /* Radio dot */
+  &[type="radio"]::before {
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+  }
+
+  &:checked::before {
+    scale: 1;
+  }
+
+  &:disabled {
+    @apply bg-foreground/10;
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    &::before {
+      transition: scale 120ms ease;
+    }
+  }
+
+  /* Windows High Contrast replaces background colors, which would hide the mark */
+  @media (forced-colors: active) {
+    &::before {
+      forced-color-adjust: none;
+      background-color: CanvasText;
+    }
+
+    &:disabled {
+      border-color: GrayText;
+
+      &::before {
+        background-color: GrayText;
+      }
     }
   }
 }
@@ -219,136 +265,3 @@ input[type="number"] {
   float: left;
   margin-left: -2.3em;
 }
-
-
-/* Quantity Adjuster */
-.quantity-adjuster {
-  @apply h-full inline-flex items-stretch justify-between rounded border;
-
-  button,
-  input[type="number"] {
-    @apply bg-transparent outline-none;
-  }
-
-  button {
-    @apply inline-flex items-center justify-center px-[11px];
-
-    &:first-child {
-      @apply pr-[4px];
-    }
-
-    &:last-child {
-      @apply pl-[4px];
-    }
-
-    /* 
-    &:focus-visible {
-      @apply outline-accent-focus;
-    }  
-    */  
-
-    &[disabled] {
-      @apply opacity-50;
-    }
-
-    /*
-    &:not([disabled]) {
-      @apply hover:text-fground-tertiary;
-    }
-    */
-
-    svg {
-      width: 8px;
-      height: auto;
-    }
-  }
-
-  input[type="number"] {
-    @apply flex-1 min-w-4 text-center appearance-none font-sans text-base;
-  }
-}
-
-.composable-input {
-  position: relative;
-
-  label {
-    @apply w-full cursor-pointer;
-  }
-  
-  input {
-    @apply sr-only;
-  }
-
-  input:focus-visible + label {
-    /* This matches *:focus-visible styles in app.css */
-    @apply outline-(length:--default-border-width) outline-solid outline-offset-3 outline-black;
-  }
-
-  input:disabled + label {
-    cursor: not-allowed;
-    text-decoration: line-through;
-  }  
-}
-
-/* START - Check Input */
-.check-input {
-  &::before {
-    @apply content-[''] inline-block w-[1em] aspect-square mr-1 rounded-full border;
-  }
-}
-
-.composable-input {
-  input:checked + label {
-    .check-input::before { @apply bg-current; }
-  }
-
-  @media (hover: hover) {
-    input:enabled:not(:checked) + label:hover {
-      .check-input::before { @apply bg-current/50; }
-    }
-  }
-}
-/* END - Check Input */
-
-/* START - Chip Input */
-.chip-input {
-  @apply inline-block py-2 px-4 border border-black rounded leading-none;
-}
-
-.composable-input input:checked + label .chip-input {
-  @apply bg-black text-white;
-}
-
-@media (hover: hover) {
-  .composable-input input:enabled:not(:checked) + label:hover .chip-input {
-    @apply bg-black/10;
-  }
-}
-/* END - Chip Input */
-
-/* START - Swatch Input */
-.composable-input {
-  input:checked + label .swatch {
-    @apply outline outline-blue outline-offset-2;
-  }
-
-  @media (hover: hover) {
-    input:enabled:not(:checked) + label:hover .swatch {
-      @apply outline outline-green outline-offset-2;
-    }
-  }
-
-  input:disabled + label .swatch::after {
-    content: '';
-    @apply absolute inset-0;
-    background: linear-gradient(
-      to top right,
-      transparent calc(50% - 2px),
-      #fff calc(50% - 2px) calc(50% - 1px),
-      var(--color-black) calc(50% - 1px) calc(50% + 1px),
-      #fff calc(50% + 1px) calc(50% + 2px),
-      transparent calc(50% + 2px)
-    );
-  }
-}
-/* END - Swatch Input */

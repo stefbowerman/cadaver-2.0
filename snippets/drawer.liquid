@@ -1,5 +1,6 @@
 {% doc %}
   Drawer
+  ====================================
 
   @param {string} [id] - The ID of the drawer
   @param {string} [title] - The title of the drawer
@@ -15,6 +16,7 @@
   endunless
 
   assign display_title = title_html | default: title
+  assign label = display_title | strip_html | strip | default: 'Drawer'
 -%}
 
 <div
@@ -25,20 +27,21 @@
   data-component="{{ component | default: 'drawer' }}"
   aria-hidden="true"
   role="dialog"
-  aria-label="{{ title | default: 'Drawer' | escape }}"
+  aria-label="{{ label | escape }}"
+  tabindex="-1"
   inert
 >
   <div
-    class="h-full flex flex-col overflow-y-scroll overflow-scroll no-scrollbar"
+    class="h-full flex flex-col overflow-y-scroll no-scrollbar"
     data-scroller
   >
-    <div class="sticky top-0 bg-white container flex justify-between items-center py-5">
+    <div class="sticky top-0 bg-background container flex justify-between items-center py-5">
       <h2>{{ display_title }}</h2>
 
       <button
         type="button"
         data-close
-        aria-label="Close {{ title | default: 'drawer' | escape }}"
+        aria-label="Close {{ label | escape }}"
       >Close</button>
     </div>
 

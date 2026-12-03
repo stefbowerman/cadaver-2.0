@@ -1,0 +1,42 @@
+{% doc %}
+  Modal
+  ====================================
+
+  @param {string} [id] - The ID of the modal
+  @param {string} [title] - The title of the modal
+  @param {string} [title_html] - The html content of the modal title - will take precedence over title for display
+  @param {string} [content] - The content of the modal body
+  @param {string} [component] - The component of the modal
+{% enddoc %}
+
+{%- assign display_title = title_html | default: title -%}
+{%- assign label = display_title | strip_html | strip | default: 'Modal' -%}
+
+<div
+  {% if id %}
+    id="{{ id }}"
+  {% endif %}
+  class="modal"
+  data-component="{{ component | default: 'modal' }}"
+  aria-hidden="true"
+  role="dialog"
+  aria-label="{{ label | escape }}"
+  tabindex="-1"
+  inert
+>
+  <div class="modal__dialog" data-dialog>
+    <div class="flex justify-between items-center p-container">
+      <h2>{{ display_title }}</h2>
+
+      <button
+        type="button"
+        data-close
+        aria-label="Close {{ label | escape }}"
+      >Close</button>
+    </div>
+
+    <div class="p-container pt-0">
+      {{ content }}
+    </div>
+  </div>
+</div>

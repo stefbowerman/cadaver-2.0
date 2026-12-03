@@ -1,6 +1,5 @@
 @import 'tailwindcss';
-@source not '../assets/app.bundle.css';
-@source not '../assets/app.bundle.js';
+@source not '../assets/*.bundle.*';
 @source not '../.cursor/rules/**/*.liquid';
 
 @theme {
@@ -8,6 +7,9 @@
   --color-blue: #00F;
   --color-green: #0F0;
   --color-grey: #999;
+
+  --color-foreground: var(--color-black);
+  --color-background: var(--color-white);  
 
   --spacing-container: 1rem;
 
@@ -19,6 +21,8 @@
   --z-backdrop: 199;
   --z-ajax-cart: 200;
   --z-drawer: 200;
+  --z-modal: 300;
+  --z-toast: 400;
   --z-skip: 10000;
 
   --aspect-product: 0.8;
@@ -33,20 +37,60 @@
   margin-inline: auto;
 }
 
+@utility no-scrollbar {
+  scrollbar-width: none;
+
+  &::-webkit-scrollbar {
+    display: none;
+  }
+}
+
 @layer base {
   :root {
-    --transition-drawer-in: translate 600ms cubic-bezier(0.34, 0.38, 0, 1);
-    --transition-drawer-out: translate 450ms cubic-bezier(0.51, 0.22, 0.12, 1);
-    --transition-backdrop-in: opacity 450ms cubic-bezier(0.48, 0.19, 0.15, 0.8);
-    --transition-backdrop-out: opacity 400ms cubic-bezier(0.42, 0, 0.51, 0.79);
+    /* Uncomment as needed */
+    --ease-in-power1: cubic-bezier(.55, .085, .68, .53);    
+    /* --ease-out-power1: cubic-bezier(.25, .46, .45, .94); */
+    /* --ease-in-out-power1: cubic-bezier(.455, .03, .515, .955); */
+    /* --ease-in-power2: cubic-bezier(.55, .055, .675, .19); */
+    /* --ease-out-power2: cubic-bezier(.215, .61, .355, 1); */
+    /* --ease-in-out-power2: cubic-bezier(.645, .045, .355, 1); */
+    /* --ease-in-power3: cubic-bezier(.895, .03, .685, .22); */
+    /* --ease-out-power3: cubic-bezier(.165, .84, .44, 1); */
+    /* --ease-in-out-power3: cubic-bezier(.77, 0, .175, 1); */
+    /* --ease-in-power4: cubic-bezier(.755, .05, .855, .06); */
+    /* --ease-out-power4: cubic-bezier(.23, 1, .32, 1); */
+    /* --ease-in-out-power4: cubic-bezier(.86, 0, .07, 1); */
+    /* --ease-in-circ: cubic-bezier(.6, .04, .98, .335); */
+    /* --ease-out-circ: cubic-bezier(.075, .82, .165, 1); */
+    /* --ease-in-out-circ: cubic-bezier(.785, .135, .15, .86); */
+    /* --ease-in-back: cubic-bezier(.6, -.28, .735, .045); */
+    /* --ease-out-back: cubic-bezier(.175, .885, .32, 1.275); */
+    /* --ease-in-out-back: cubic-bezier(.68, -.55, .265, 1.55); */
+    /* --ease-bounce: cubic-bezier(.47, 1.64, .41, .8); */
+    /* --ease-out-bounce: cubic-bezier(.17, .67, .3, 1.33); */
+    /* --ease-out: cubic-bezier(.37, .31, 0, 1); */
+    /* --ease-out-swift: cubic-bezier(.55, 0, .1, 1); */
+    /* --ease-smooth-out: cubic-bezier(.4, 0, 0, 1); */
+    /* --ease-smooth-in-out: cubic-bezier(.75, 0, .25, 1); */
+    /* --ease-out-gentle: cubic-bezier(.17, 1.38, .35, .96); */
 
-    /* Set these as CSS variables so they can be adjusted via inline styling or modifier classes if necessary */
-    --lazy-image-transition-timing-function: cubic-bezier(0.42, 0.33, 0.21, 0.82);
+    --ease-drawer-in: cubic-bezier(0.34, 0.38, 0, 1);
+    --ease-drawer-out: cubic-bezier(0.51, 0.22, 0.12, 1);
+    --ease-backdrop-in: cubic-bezier(0.48, 0.19, 0.15, 0.8);
+    --ease-backdrop-out: ease-in-out;
+
+    --transition-drawer-in: translate 600ms var(--ease-drawer-in);
+    --transition-drawer-out: translate 450ms var(--ease-drawer-out);
+    --transition-backdrop-in: opacity 450ms var(--ease-backdrop-in);
+    --transition-backdrop-out: opacity 400ms var(--ease-backdrop-out);
+    --transition-modal-in: opacity 450ms var(--ease-backdrop-in), translate 600ms var(--ease-drawer-in);
+    --transition-modal-out: opacity 300ms var(--ease-backdrop-out), translate 450ms var(--ease-drawer-out);
+
+    --lazy-image-transition-timing-function: var(--ease-in-power1);
     --lazy-image-transition-duration: 0.32s;
-    --lazy-image-transition: opacity var(--lazy-image-transition-timing-function, ease-in) var(--lazy-image-transition-duration, 0.25s);    
+    --lazy-image-transition: opacity var(--lazy-image-transition-duration) var(--lazy-image-transition-timing-function);    
 
-    --backdrop-color: #000;
-    --backdrop-opacity: 0.6;      
+    --backdrop-color: color-mix(in srgb, var(--color-black) 60%, transparent);
 
     --header-height: 65px;
     --header-logo-width: 110px;
@@ -61,42 +105,7 @@
     @variant md {
       --layout-padding-top: 100px;
       --layout-padding-bottom: 100px;
-    }      
-
-    /* Uncomment as needed */
-    /*
-      --ease-in-power1: cubic-bezier(.55, .085, .68, .53);
-      --ease-out-power1: cubic-bezier(.25, .46, .45, .94);
-      --ease-in-out-power1: cubic-bezier(.455, .03, .515, .955);
-      --ease-in-power2: cubic-bezier(.55, .055, .675, .19);
-      --ease-out-power2: cubic-bezier(.215, .61, .355, 1);
-      --ease-in-out-power2: cubic-bezier(.645, .045, .355, 1);
-      --ease-in-power3: cubic-bezier(.895, .03, .685, .22);
-      --ease-out-power3: cubic-bezier(.165, .84, .44, 1);
-      --ease-in-out-power3: cubic-bezier(.77, 0, .175, 1);
-      --ease-in-power4: cubic-bezier(.755, .05, .855, .06);
-      --ease-out-power4: cubic-bezier(.23, 1, .32, 1);
-      --ease-in-out-power4: cubic-bezier(.86, 0, .07, 1);
-      --ease-in-circ: cubic-bezier(.6, .04, .98, .335);
-      --ease-out-circ: cubic-bezier(.075, .82, .165, 1);
-      --ease-in-out-circ: cubic-bezier(.785, .135, .15, .86);
-      --ease-in-expo: cubic-bezier(.95, .05, .795, .035);
-      --ease-out-expo: cubic-bezier(.19, 1, .22, 1);
-      --ease-in-out-expo: cubic-bezier(1, 0, 0, 1);
-      --ease-in-sine: cubic-bezier(.47, 0, .745, .715);
-      --ease-out-sine: cubic-bezier(.39, .575, .565, 1);
-      --ease-in-out-sine: cubic-bezier(.445, .05, .55, .95);
-      --ease-in-back: cubic-bezier(.6, -.28, .735, .045);
-      --ease-out-back: cubic-bezier(.175, .885, .32, 1.275);
-      --ease-in-out-back: cubic-bezier(.68, -.55, .265, 1.55);
-      --ease-bounce: cubic-bezier(.47, 1.64, .41, .8);
-      --ease-out-bounce: cubic-bezier(.17, .67, .3, 1.33);
-      --ease-out: cubic-bezier(.37, .31, 0, 1);
-      --ease-out-swift: cubic-bezier(.55, 0, .1, 1);
-      --ease-smooth-out: cubic-bezier(.4, 0, 0, 1);
-      --ease-smooth-in-out: cubic-bezier(.75, 0, .25, 1);
-      --ease-out-gentle: cubic-bezier(.17, 1.38, .35, .96);
-    */ 
+    }  
   }
     
   html {
@@ -110,15 +119,17 @@
   }
 
   body {
-    @apply font-sans font-normal bg-white text-black text-base;
+    @apply font-sans bg-background text-foreground text-base text-pretty;
 
     text-rendering: optimizeLegibility;
     -moz-osx-font-smoothing: grayscale;
     -webkit-font-smoothing: antialiased;
+    font-variant-numeric: tabular-nums;
   }
 
   body.ajax-cart-open,
-  body.drawer-open {
+  body.drawer-open,
+  body.modal-open {
     @apply overflow-hidden;
   }    
 
@@ -155,11 +166,11 @@
   }
 
   ::selection {
-    /* Set the background and text color for selected text */
+    @apply bg-foreground text-background;
   }
 
   *:focus-visible {
-    @apply outline-(length:--default-border-width) outline-solid outline-offset-3 outline-black;
+    @apply outline-(length:--default-border-width) outline-solid outline-offset-3 outline-foreground;
   }   
 
   /* Containers focused by script (Taxi navigation, skip link) aren't controls, so no ring */
@@ -172,14 +183,11 @@
     *,
     *::before,
     *::after {
+      /* 0.01ms, not 0/none: keeps transitionend firing (#226) */
       transition-duration: 0.01ms !important;
       animation-duration: 0.01ms !important;
       animation-iteration-count: 1 !important;
       scroll-behavior: auto !important;
-    }
-
-    html {
-      scroll-behavior: initial;
     }
   }  
 }
@@ -192,7 +200,6 @@
   }
 }
 
-/* Lazy images */
 img.lazy-image {
   transition: var(--lazy-image-transition);
 
@@ -207,22 +214,7 @@ img.lazy-image {
   }
 }
 
-/* Hide scrollbar for Chrome, Safari and Opera */
-.no-scrollbar {
-  -ms-overflow-style: none;  /* IE and Edge */
-  scrollbar-width: none;  /* Firefox */
-
-  &::-webkit-scrollbar {
-    display: none;
-  }
-}
-
-.overflow-scroll {
-  -webkit-overflow-scrolling: touch;
-}
-
 /* Account Templates */
-
 .account-main {
   @apply flex flex-col lg:flex-row gap-4 mx-auto max-w-[1150px];
 }
@@ -232,13 +224,13 @@ img.lazy-image {
 }
 
 
-@import './core/_pills.css';
 @import './core/_layout.css';
 @import './core/_rte.css';
 @import './core/_tables.css';
 @import './core/_buttons.css';
 @import './core/_swatches.css';
 @import './core/_forms.css';
+@import './core/_composable-input.css';
 @import './core/_embla.css';
 
 @import './components/_header.css';
@@ -251,6 +243,10 @@ img.lazy-image {
 @import './components/_newsletter-form.css';
 @import './components/_ajax-cart.css';
 @import './components/_drawer.css';
+@import './components/_modal.css';
+@import './components/_backdrop.css';
 @import './components/_policy.css';
 @import './components/_product-card.css';
 @import './components/_accordion.css';
+@import './components/_quantity-adjuster.css';
+@import './components/_toast.css';
