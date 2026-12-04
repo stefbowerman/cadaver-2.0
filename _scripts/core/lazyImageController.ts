@@ -11,6 +11,7 @@
 const SELECTOR = 'img.lazy-image'
 const LOADED_CLASS = 'is-loaded'
 const CACHED_CLASS = 'is-cached'
+const ERROR_CLASS = 'is-error'
 
 export default class LazyImageController {
   el: HTMLElement
@@ -64,27 +65,43 @@ export default class LazyImageController {
     img.classList.add(LOADED_CLASS)
   }
 
-  onIntersection(entries: IntersectionObserverEntry[], observer: IntersectionObserver) {
+  onImageError(img: HTMLImageElement) {
+    img.classList.add(ERROR_CLASS)
+  }
+
+  onIntersection(entries: IntersectionObserverEntry[]) {
     entries.forEach(entry => {
-      if (entry.isIntersecting) {
-        const img = entry.target
+      if (!entry.isIntersecting) return
 
-        // Create a named function so that we can remove the eventListener
-        const loadHandler = () => {
-          this.onImageLoad(img as HTMLImageElement)
-          img.removeEventListener('load', loadHandler)
-        }        
+      const img = entry.target as HTMLImageElement
 
-        if ((img as HTMLImageElement).complete) {
-          loadHandler()
+      this.unobserveImage(img)
+
+      // complete is also true for an img with no src or one that already failed, so check naturalWidth
+      if (img.complete) {
+        if (img.naturalWidth > 0) {
+          this.onImageLoad(img)
           img.classList.add(CACHED_CLASS)
         }
         else {
-          img.addEventListener('load', loadHandler)
+          this.onImageError(img)
         }
 
-        observer.unobserve(img)
+        return
       }
+
+      // Remove both listeners as soon as either one fires
+      const controller = new AbortController()
+
+      img.addEventListener('load', () => {
+        controller.abort()
+        this.onImageLoad(img)
+      }, { signal: controller.signal })
+
+      img.addEventListener('error', () => {
+        controller.abort()
+        this.onImageError(img)
+      }, { signal: controller.signal })
     })
   }
 
