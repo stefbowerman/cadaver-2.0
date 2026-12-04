@@ -1,2 +1,2 @@
 npm run build
-git add assets/app.bundle.js assets/app.bundle.css
+git add assets/app.bundle.js assets/password.bundle.js assets/app.bundle.css
