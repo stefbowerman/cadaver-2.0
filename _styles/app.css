@@ -178,6 +178,29 @@
     @apply outline-none;
   }
 
+  html.js img.lazy-image {
+    transition: var(--lazy-image-transition);
+  
+    opacity: 0;
+  
+    &.no-fade {
+      --lazy-image-transition-duration: 0.01ms;
+    }
+  
+    &.is-loaded,
+    &.is-error {
+      opacity: 1;
+    }
+  }
+
+  .image-responsive {
+    object-position: var(--object-position-mobile, 50% 50%);
+  
+    @variant lg {
+      object-position: var(--object-position-desktop, 50% 50%);
+    }
+  }  
+
   /* Remove all animations and transitions for people that prefer not to see them */
   @variant motion-reduce {
     *,
@@ -189,28 +212,6 @@
       animation-iteration-count: 1 !important;
       scroll-behavior: auto !important;
     }
-  }  
-}
-
-.image-responsive {
-  object-position: var(--object-position-mobile, 50% 50%);
-
-  @variant lg {
-    object-position: var(--object-position-desktop, 50% 50%);
-  }
-}
-
-img.lazy-image {
-  transition: var(--lazy-image-transition);
-
-  opacity: 0;
-
-  &.no-fade {
-    --lazy-image-transition-duration: 0s;
-  }
-
-  &.is-loaded {
-    opacity: 1;
   }
 }
 
